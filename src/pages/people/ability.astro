@@ -219,49 +219,42 @@ Monee is at the Growth stage, and the design team is currently a Business Driven
           User Acquisition, the last two about User Retention. Each stage asks something different
           of design, and the team's positioning should shift with it.
         </p>
-        <div class="exhibit scroll-x">
-          <svg class="curve" viewBox="0 0 1040 420" role="img" aria-label="Product and company lifecycle S-curve: Start up, Growth, Maturity, Stagnation">
-            <defs>
-              <linearGradient id="bandA" x1="0" x2="1">
-                <stop offset="0" class="band-a" />
-                <stop offset="1" class="band-b" />
-              </linearGradient>
-            </defs>
+        <div class="exhibit exhibit--plain scroll-x">
+          <svg class="curve" viewBox="0 0 1000 450" role="img" aria-label="Product and company lifecycle S-curve: Start up, Growth, Maturity, Stagnation">
             <g class="grid-lines">
-              <line x1="80" y1="40" x2="80" y2="340"></line>
-              <line x1="300" y1="40" x2="300" y2="340"></line>
-              <line x1="560" y1="40" x2="560" y2="340"></line>
-              <line x1="800" y1="40" x2="800" y2="340"></line>
+              <line x1="244" y1="30" x2="244" y2="380"></line>
+              <line x1="500" y1="30" x2="500" y2="380"></line>
+              <line x1="756" y1="30" x2="756" y2="380"></line>
             </g>
-            <rect x="80" y="345" width="480" height="40" fill="url(#bandA)"></rect>
-            <rect x="560" y="345" width="320" height="40" fill="url(#bandA)"></rect>
-            <text x="320" y="371" class="c-band" text-anchor="middle">User Acquisition</text>
-            <text x="720" y="371" class="c-band" text-anchor="middle">User Retention</text>
-            <path d="M80,320 C200,318 240,300 300,250 C380,180 420,120 560,90 C660,70 740,66 800,64" class="c-line"></path>
-            <path d="M800,64 C840,60 880,50 930,30" class="c-dash"></path>
-            <path d="M800,64 C840,80 880,110 930,150" class="c-dash"></path>
+            <rect x="0" y="398" width="488" height="38" class="c-bandbg"></rect>
+            <rect x="512" y="398" width="488" height="38" class="c-bandbg"></rect>
+            <text x="244" y="422" class="c-band" text-anchor="middle">User Acquisition</text>
+            <text x="756" y="422" class="c-band" text-anchor="middle">User Retention</text>
+            <path d="M20,322 C70,322 80,320 116,320 C220,320 280,296 372,250 C470,201 520,112 628,90 C720,72 800,66 884,64" class="c-line"></path>
+            <path d="M884,64 C920,60 950,50 985,30" class="c-dash"></path>
+            <path d="M884,64 C920,80 950,110 985,150" class="c-dash"></path>
             <g class="c-dots">
-              <circle cx="80" cy="320" r="8"></circle>
-              <circle cx="300" cy="250" r="8"></circle>
-              <circle cx="560" cy="90" r="8"></circle>
-              <circle cx="800" cy="64" r="8"></circle>
+              <circle cx="116" cy="320" r="8"></circle>
+              <circle cx="372" cy="250" r="8"></circle>
+              <circle cx="628" cy="90" r="8"></circle>
+              <circle cx="884" cy="64" r="8"></circle>
             </g>
-            <circle cx="300" cy="250" r="14" class="c-now"></circle>
+            <circle cx="372" cy="250" r="14" class="c-now"></circle>
             <g class="c-txt">
-              <text x="92" y="250">Core feature development</text>
-              <text x="92" y="270">Brand establishment</text>
-              <text x="92" y="300" class="c-stage">Start up</text>
-              <text x="318" y="278">Core feature development</text>
-              <text x="318" y="296">Brand awareness</text>
-              <text x="318" y="314">Experience enhancement</text>
-              <text x="318" y="338" class="c-stage">Growth · Monee is here</text>
-              <text x="572" y="150">Optimize operating cost</text>
-              <text x="572" y="170">Explore new scenarios</text>
-              <text x="572" y="190">Increase ROI</text>
-              <text x="572" y="220" class="c-stage">Maturity</text>
-              <text x="812" y="200">Key feature operations</text>
-              <text x="812" y="220">New business exploration</text>
-              <text x="812" y="250" class="c-stage">Stagnation</text>
+              <text x="23" y="190">Core feature development</text>
+              <text x="23" y="208">Brand establishment</text>
+              <text x="23" y="236" class="c-stage">Start up</text>
+              <text x="279" y="322">Core feature development</text>
+              <text x="279" y="340">Brand awareness</text>
+              <text x="279" y="358">Experience enhancement</text>
+              <text x="279" y="384" class="c-stage">Growth · Monee is here</text>
+              <text x="535" y="160">Optimize operating cost</text>
+              <text x="535" y="178">Explore new scenarios</text>
+              <text x="535" y="196">Increase ROI</text>
+              <text x="535" y="224" class="c-stage">Maturity</text>
+              <text x="791" y="200">Key feature operations</text>
+              <text x="791" y="218">New business exploration</text>
+              <text x="791" y="246" class="c-stage">Stagnation</text>
             </g>
           </svg>
           <p class="caption">
@@ -869,6 +862,11 @@ Hiring has to balance accuracy and speed: each round answers exactly one questio
     overflow-x: auto;
   }
 
+  .exhibit.exhibit--plain {
+    background: none;
+    padding: 0;
+  }
+
   .exhibit svg {
     display: block;
     width: 100%;
@@ -892,12 +890,8 @@ Hiring has to balance accuracy and speed: each round answers exactly one questio
     stroke-width: 1;
   }
 
-  .curve .band-a {
-    stop-color: rgba(23, 20, 15, 0.1);
-  }
-
-  .curve .band-b {
-    stop-color: rgba(23, 20, 15, 0.03);
+  .curve .c-bandbg {
+    fill: rgba(23, 20, 15, 0.06);
   }
 
   .curve .c-band {
@@ -947,7 +941,7 @@ Hiring has to balance accuracy and speed: each round answers exactly one questio
   .phases {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--space-3);
+    gap: var(--space-3) 2.4%;
     margin-top: var(--space-3);
   }
 
@@ -1317,6 +1311,7 @@ Hiring has to balance accuracy and speed: each round answers exactly one questio
 
     .phases {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-3);
     }
   }
 
