@@ -166,11 +166,11 @@ const sharing = [
 ];
 
 const ranks = [
-  { lv: "L5", tier: "Design principle definer", title: "Team Lead / Principal Designer", years: "", d: "Deeply understands the products they own and defines design principles, language and standards. Plans the team's career development so the team grows systematically." },
-  { lv: "L4", tier: "Core individual contributor", title: "Expert Designer", years: "> 5 years", d: "Deeply understands the projects they own and defines the design strategy. Actively mentors juniors and helps the team get better results." },
-  { lv: "L3", tier: "Core individual contributor", title: "Senior Designer", years: "3–8 years", d: "Owns projects independently, delivering high-quality design that balances business and experience. Mentors juniors and fresh grads." },
-  { lv: "L2", tier: "Core individual contributor", title: "Junior Designer", years: "1–3 years", d: "Owns specific features and projects, delivering good design that balances business and experience." },
-  { lv: "L1", tier: "Reserve forces", title: "Fresh Grad", years: "0–1 year", d: "Assists designers on small iterations and receives systematic training and mentoring." },
+  { lv: "L5", title: "Team Lead / Principal Designer", d: "Deeply understands the products they own and defines design principles, language and standards. Plans the team's career development so the team grows systematically." },
+  { lv: "L4", title: "Expert Designer", d: "Deeply understands the projects they own and defines the design strategy. Actively mentors juniors and helps the team get better results." },
+  { lv: "L3", title: "Senior Designer", d: "Owns projects independently, delivering high-quality design that balances business and experience. Mentors juniors and fresh grads." },
+  { lv: "L2", title: "Junior Designer", d: "Owns specific features and projects, delivering good design that balances business and experience." },
+  { lv: "L1", title: "Fresh Grad", d: "Assists designers on small iterations and receives systematic training and mentoring." },
 ];
 
 const promoSteps = [
@@ -556,21 +556,57 @@ Developing people rests on three factors. Sense of achievement answers “why do
 
         <h3 class="sub-h"><span class="no">2.4</span>Incentive: level definitions</h3>
         <div class="ranks">
-          {
-            ranks.map((r, i) => (
-              <div class:list={["rank", { "rank--top": i === 0 }]}>
-                <div class="rank-lv">{r.lv}</div>
-                <div>
-                  <p class="rank-tier">{r.tier}</p>
+          <div class="scroll-x">
+            <svg class="lens" viewBox="0 0 560 470" role="img" aria-label="Level pyramid: Team Lead / Principal Designer, Expert, Senior, Junior, Fresh Grad, grouped into three tiers">
+              <defs>
+                <clipPath id="lens-clip">
+                  <path d="M390,16 C572,140 572,330 390,454 C208,330 208,140 390,16 Z"></path>
+                </clipPath>
+              </defs>
+              <g clip-path="url(#lens-clip)">
+                <rect x="200" y="16" width="380" height="94" class="l-top"></rect>
+                <rect x="200" y="114" width="380" height="78" class="l-mid"></rect>
+                <rect x="200" y="196" width="380" height="78" class="l-mid"></rect>
+                <rect x="200" y="278" width="380" height="78" class="l-mid"></rect>
+                <rect x="200" y="360" width="380" height="94" class="l-base"></rect>
+              </g>
+              <g class="l-bars">
+                <line x1="228" y1="16" x2="228" y2="110"></line>
+                <line x1="228" y1="114" x2="228" y2="356"></line>
+                <line x1="228" y1="360" x2="228" y2="454"></line>
+              </g>
+              <g class="l-tier" text-anchor="end">
+                <text x="212" y="68">Design principle definer</text>
+                <text x="212" y="240">Core individual contributor</text>
+                <text x="212" y="412">Reserve forces</text>
+              </g>
+              <g text-anchor="middle">
+                <text x="390" y="66" class="l-name">Team Lead /</text>
+                <text x="390" y="86" class="l-name">Principal Designer</text>
+                <text x="390" y="150" class="l-name">Expert Designer</text>
+                <text x="390" y="170" class="l-years">&gt; 5 years</text>
+                <text x="390" y="232" class="l-name">Senior Designer</text>
+                <text x="390" y="252" class="l-years">3–8 years</text>
+                <text x="390" y="314" class="l-name">Junior Designer</text>
+                <text x="390" y="334" class="l-years">1–3 years</text>
+                <text x="390" y="398" class="l-name">Fresh Grad</text>
+                <text x="390" y="418" class="l-years">0–1 year</text>
+              </g>
+            </svg>
+          </div>
+          <div class="rank-list">
+            {
+              ranks.map((r) => (
+                <div class="rank">
                   <h4>
+                    <span class="rank-lv">{r.lv}</span>
                     {r.title}
-                    {r.years && <span>{r.years}</span>}
                   </h4>
                   <p class="muted small">{r.d}</p>
                 </div>
-              </div>
-            ))
-          }
+              ))
+            }
+          </div>
         </div>
         <p class="note">
           Under the proposal-owner model, one line is added to the responsibilities of Senior and
@@ -918,7 +954,6 @@ Hiring has to balance accuracy and speed: each round answers exactly one questio
   .phase,
   .gap,
   .round,
-  .rank,
   .rating,
   .step,
   .exhibit {
@@ -934,7 +969,6 @@ Hiring has to balance accuracy and speed: each round answers exactly one questio
   .case-chapter--alt .phase,
   .case-chapter--alt .gap,
   .case-chapter--alt .round,
-  .case-chapter--alt .rank,
   .case-chapter--alt .rating,
   .case-chapter--alt .step,
   .case-chapter--alt .exhibit {
@@ -943,7 +977,6 @@ Hiring has to balance accuracy and speed: each round answers exactly one questio
 
   .card h4,
   .phase h4,
-  .rank h4,
   .rating h4,
   .round h4 {
     font-size: 17px;
@@ -960,8 +993,7 @@ Hiring has to balance accuracy and speed: each round answers exactly one questio
   }
 
   .card--accent,
-  .phase--now,
-  .rank--top {
+  .phase--now {
     box-shadow: inset 0 0 0 1.5px var(--color-accent);
   }
 
@@ -1415,36 +1447,70 @@ Hiring has to balance accuracy and speed: each round answers exactly one questio
   /* Ranks */
   .ranks {
     display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: var(--space-5);
+    align-items: center;
+    text-align: left;
+  }
+
+  .lens {
+    display: block;
+    width: 100%;
+    height: auto;
+    min-width: 440px;
+  }
+
+  .lens .l-top {
+    fill: var(--color-accent);
+  }
+
+  .lens .l-mid {
+    fill: var(--color-ink);
+  }
+
+  .lens .l-base {
+    fill: var(--color-ink-soft);
+  }
+
+  .lens .l-bars line {
+    stroke: rgba(23, 20, 15, 0.16);
+    stroke-width: 3;
+  }
+
+  .lens .l-tier text {
+    font-size: 14px;
+    fill: var(--color-ink-soft);
+  }
+
+  .lens .l-name {
+    font-size: 15px;
+    font-weight: 600;
+    fill: #fff;
+  }
+
+  .lens .l-years {
+    font-size: 13px;
+    fill: rgba(255, 255, 255, 0.7);
+  }
+
+  .rank-list {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .rank h4 {
+    font-size: 17px;
+    font-weight: 700;
+    display: flex;
+    align-items: baseline;
     gap: 10px;
   }
 
-  .rank {
-    display: grid;
-    grid-template-columns: 56px minmax(0, 1fr);
-    gap: var(--space-3);
-    align-items: start;
-  }
-
   .rank-lv {
+    font-size: 13px;
     font-weight: 700;
-    font-size: 22px;
     color: var(--color-accent);
     font-variant-numeric: tabular-nums;
-  }
-
-  .rank-tier {
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--color-ink-faint);
-  }
-
-  .rank h4 span {
-    font-weight: 500;
-    font-size: 14px;
-    color: var(--color-ink-soft);
-    margin-left: 8px;
   }
 
   .rank .small {
@@ -1625,12 +1691,29 @@ Hiring has to balance accuracy and speed: each round answers exactly one questio
     .grid2,
     .grid2--radar,
     .grid2--ways,
+    .ranks,
     .grid3,
     .criteria {
       grid-template-columns: minmax(0, 1fr);
     }
 
     .flow .arrow {
+      display: none;
+    }
+
+    /* On narrow screens show only the lens itself, enlarged and centred. */
+    .ranks .scroll-x {
+      overflow: hidden;
+    }
+
+    .lens {
+      min-width: 0;
+      width: 160%;
+      margin-left: -61.4%;
+    }
+
+    .lens .l-tier,
+    .lens .l-bars {
       display: none;
     }
   }
