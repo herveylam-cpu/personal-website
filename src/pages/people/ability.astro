@@ -3,7 +3,9 @@
 // "Monee 设计团队能力建设", structured after the Design Team Ability
 // reference page (lifecycle curve → ability radar → grow from within →
 // hire from outside), restyled with this site's own tokens.
+import { Image } from "astro:assets";
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import abilityImage from "../../assets/people/ability.png";
 
 const chapters = [
   { n: "01", title: "Define the team ability model", href: "#model" },
@@ -183,6 +185,17 @@ const interviewStandards = [
             ))
           }
         </nav>
+      </div>
+      <div class="wrap">
+        <div class="case-hero-banner-frame">
+          <Image
+            src={abilityImage}
+            alt="A member of the design team"
+            widths={[800, 1200, 1600, 2000]}
+            sizes="100vw"
+            class="case-hero-banner-img"
+          />
+        </div>
       </div>
     </section>
 
@@ -595,7 +608,6 @@ Hiring has to balance accuracy and speed: each round answers exactly one questio
   /* Hero — same recipe as the other case pages */
   .case-hero {
     padding-top: var(--space-5);
-    padding-bottom: var(--space-2);
   }
 
   .case-hero-center {
@@ -617,6 +629,24 @@ Hiring has to balance accuracy and speed: each round answers exactly one questio
     color: var(--color-ink-soft);
     margin: var(--space-3) auto 0;
     max-width: 44em;
+  }
+
+  .case-hero-banner-frame {
+    position: relative;
+    aspect-ratio: 21 / 9;
+    border-radius: 28px;
+    overflow: hidden;
+    margin-top: var(--space-5);
+  }
+
+  .case-hero-banner-frame :global(.case-hero-banner-img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 25%;
+    display: block;
   }
 
   .qnav {
