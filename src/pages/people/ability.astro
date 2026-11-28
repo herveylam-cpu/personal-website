@@ -87,6 +87,7 @@ const factors = [
     body: "The ability-gap table decides which kind of project each person joins: Product Thinking and Research gaps are closed on business-line projects; Branding, Animation and Leadership gaps on platform projects.",
     list: [],
     foot: "",
+    link: { href: "#ways", label: "See the three ways in detail" },
   },
   {
     k: "Incentive",
@@ -97,10 +98,71 @@ const factors = [
   },
 ];
 
-const growth = [
-  { m: "Mentors", d: "Seniors mentor Juniors and Fresh Grads; Experts mentor Seniors. Mentoring counts toward the mentor's own promotion criteria (Contribution).", o: "Design leads of each line" },
-  { m: "Sharing", d: "A monthly team share: project retrospectives, AI tools and skills, external cases. Coordinated by the platform's AI Innovation & Skill function.", o: "Design lead" },
-  { m: "Projects", d: "Two kinds of growth projects: proposal-owner projects inside a business line (to practise product thinking), and cross-line projects on the design platform (to practise branding, design systems and project management).", o: "Design lead & PM lead" },
+const ways = [
+  {
+    t: "Mentoring",
+    tag: "Method",
+    programs: ["1:1 Mentorship", "Mentor Committee", "New Joiner Program", "Promotion Committee"],
+    d: "Seniors mentor Juniors and Fresh Grads; Experts mentor Seniors. Mentoring counts toward the mentor's own promotion criteria (Contribution).",
+    o: "Design leads of each line",
+  },
+  {
+    t: "Projects",
+    tag: "Example",
+    programs: ["Business Requirements", "SOP", "Design Initiative", "Design Exploration"],
+    d: "Day-to-day business requirements train execution, SOPs train standards, and self-initiated design proposals and explorations train judgement. Proposal-owner projects inside a business line build product thinking; cross-line platform projects build branding, design systems and project management.",
+    o: "Design lead & PM lead",
+  },
+  {
+    t: "Sharing",
+    tag: "Motivate",
+    programs: ["Weekly Meeting", "Monthly Meeting", "Software Training", "Design Talk", "Design Summit"],
+    d: "Regular sharing of project retrospectives, AI tools and skills, and external cases. Coordinated by the platform's AI Innovation & Skill function.",
+    o: "Design lead",
+  },
+];
+
+const onboardCols = ["Week before joining", "Week 1", "Month 1", "Month 2", "Month 3"];
+const onboardRows = [
+  {
+    who: "New joiner",
+    cells: [
+      ["Read the pre-joining materials"],
+      ["Self-introduction deck", "Request hardware and software", "Get familiar with the products and projects", "Attend company and design-team onboarding"],
+      ["Work on a real project with the mentor, then review it together", "Industry and competitor research, shared with the team", "Monthly self-reflection: strengths, areas to improve, challenges and plan"],
+      ["Work on a real project with the mentor and review it", "Review the current product experience and propose improvements", "Monthly self-reflection"],
+      ["Work on a real project with the mentor and review it", "Monthly self-reflection", "Prepare and give the probation review"],
+    ],
+  },
+  {
+    who: "Mentor",
+    cells: [
+      ["Welcome email", "Share the pre-joining materials"],
+      ["Bi-weekly 1:1", "Understand their career path", "Introduce stakeholders", "Introduce the SOPs"],
+      ["Review the new joiner's design and give guidance", "Bi-weekly 1:1", "Align expectations"],
+      ["Review design and give guidance", "Bi-weekly 1:1", "Track the development plan", "Judge whether to extend probation"],
+      ["Review design and give guidance", "Bi-weekly 1:1", "Join the probation review and give feedback (pass / fail / extend)", "Set the development plan for the next 6 months"],
+    ],
+  },
+  {
+    who: "Team",
+    cells: [
+      ["Prepare a welcome gift", "Share the onboarding guide"],
+      ["Walk through the probation to-dos", "Introduce the design team", "New-joiner gathering"],
+      ["Check whether the new joiner needs help"],
+      ["Schedule the probation review (time, place, attendees)", "Share the review template and FAQ"],
+      ["Organize and host the probation review"],
+    ],
+  },
+];
+
+const sharing = [
+  { t: "Weekly Meeting", who: "Sub-team · weekly", d: "Review progress, sync on projects, and encourage discussion." },
+  { t: "Monthly Meeting", who: "Design team · monthly", d: "Share the month's key projects or new design methods, so the team stays current on progress and skills." },
+  { t: "Software Training", who: "Design team · any time", d: "Help the team level up software skills. Common tools have video tutorials, and members are encouraged to share new tools whenever they find them." },
+  { t: "Design Talk", who: "Company-wide · quarterly", d: "Open to every role in the company: sharing design knowledge and design thinking so the whole organization understands design better." },
+  { t: "Design Summit", who: "Company-wide · yearly", d: "The annual gathering of designers: each design team shares its most inspiring experience and methods, with an open Q&A with design managers." },
+  { t: "Learning Library", who: "Continuously updated", d: "One central library of learning material: slides from past sharing sessions, a must-read book list, and material for general skills, for designers' self-development.", hot: true },
 ];
 
 const ranks = [
@@ -378,25 +440,107 @@ Developing people rests on three factors. Sense of achievement answers “why do
                   </ol>
                 )}
                 {f.foot && <p class="muted small">{f.foot}</p>}
+                {f.link && <a class="factor-link" href={f.link.href}>{f.link.label} &darr;</a>}
               </div>
             ))
           }
         </div>
 
-        <h3 class="sub-h"><span class="no">2.1</span>Growth: mentors, sharing, projects</h3>
-        <div class="rows">
+        <h3 class="sub-h" id="ways"><span class="no">2.1</span>Three ways to grow from within: mentoring, projects, sharing</h3>
+        <p class="sub-p">
+          All three revolve around the same centre: assessment (promotion, performance, probation).
+          Mentors provide the method, projects provide the examples, and sharing provides the
+          motivation. Assessment in turn sets the goals for all three.
+        </p>
+        <div class="grid2 grid2--ways">
+          <div class="exhibit">
+            <svg class="donut" viewBox="0 0 520 520" role="img" aria-label="Career development matrix: Mentor, Project and Sharing sectors around Assessment at the centre">
+              <g class="d-ring" transform="rotate(-90 260 260)">
+                <circle cx="260" cy="260" r="176" class="d-a" stroke-dasharray="369 1106" stroke-dashoffset="0"></circle>
+                <circle cx="260" cy="260" r="176" class="d-b" stroke-dasharray="369 1106" stroke-dashoffset="-369"></circle>
+                <circle cx="260" cy="260" r="176" class="d-c" stroke-dasharray="369 1106" stroke-dashoffset="-737"></circle>
+              </g>
+              <g class="d-sep">
+                <line x1="260" y1="38" x2="260" y2="130"></line>
+                <line x1="452" y1="371" x2="373" y2="325"></line>
+                <line x1="68" y1="371" x2="147" y2="325"></line>
+              </g>
+              <circle cx="260" cy="260" r="112" class="d-core"></circle>
+              <g text-anchor="middle">
+                <text x="260" y="254" class="d-title">Assessment</text>
+                <text x="260" y="278" class="d-sub">Promotion · Performance</text>
+                <text x="260" y="294" class="d-sub">Probation</text>
+                <text x="412" y="170" class="d-name">Mentor</text>
+                <text x="412" y="192" class="d-tag">Method</text>
+                <text x="260" y="434" class="d-name">Project</text>
+                <text x="260" y="456" class="d-tag">Example</text>
+                <text x="108" y="170" class="d-name">Sharing</text>
+                <text x="108" y="192" class="d-tag">Motivate</text>
+              </g>
+            </svg>
+            <p class="caption">
+              Career development matrix. Assessment sets the goals for growth; the three ways
+              provide method, examples and motivation.
+            </p>
+          </div>
+          <div class="way-list">
+            {
+              ways.map((w) => (
+                <div class="card">
+                  <p class="card-eyebrow">{w.tag}</p>
+                  <h4>{w.t}</h4>
+                  <div class="chips">
+                    {w.programs.map((x) => <span class="chip">{x}</span>)}
+                  </div>
+                  <p class="muted small">{w.d}</p>
+                  <p class="owner">{w.o}</p>
+                </div>
+              ))
+            }
+          </div>
+        </div>
+
+        <h3 class="sub-h"><span class="no">2.2</span>Mentoring: a new joiner's first three months</h3>
+        <p class="sub-p">
+          A mentor committee (2 expert designers + 2 design leaders) defines the mentoring plan and
+          trains the mentors. The new joiner, the mentor and the team each have clear actions
+          across the first three months.
+        </p>
+        <div class="scroll-x">
+          <div class="matrix">
+            <div class="mx-head mx-corner"></div>
+            {onboardCols.map((c) => <div class="mx-head">{c}</div>)}
+            {
+              onboardRows.map((r) => (
+                <>
+                  <div class="mx-who">{r.who}</div>
+                  {r.cells.map((items) => (
+                    <div class="mx-cell">
+                      <ul>
+                        {items.map((i) => <li>{i}</li>)}
+                      </ul>
+                    </div>
+                  ))}
+                </>
+              ))
+            }
+          </div>
+        </div>
+
+        <h3 class="sub-h"><span class="no">2.3</span>Sharing: five occasions</h3>
+        <div class="grid3 grid3--wide">
           {
-            growth.map((g) => (
-              <div class="row">
-                <b>{g.m}</b>
-                <p>{g.d}</p>
-                <span class="owner">{g.o}</span>
+            sharing.map((x) => (
+              <div class:list={["card", { "card--accent": x.hot }]}>
+                <h4>{x.t}</h4>
+                <p class="share-who">{x.who}</p>
+                <p class="muted small">{x.d}</p>
               </div>
             ))
           }
         </div>
 
-        <h3 class="sub-h"><span class="no">2.2</span>Incentive: level definitions</h3>
+        <h3 class="sub-h"><span class="no">2.4</span>Incentive: level definitions</h3>
         <div class="ranks">
           {
             ranks.map((r, i) => (
@@ -420,7 +564,7 @@ Developing people rests on three factors. Sense of achievement answers “why do
           own.
         </p>
 
-        <h3 class="sub-h"><span class="no">2.3</span>Promotion process and criteria</h3>
+        <h3 class="sub-h"><span class="no">2.5</span>Promotion process and criteria</h3>
         <div class="flow">
           {
             promoSteps.map((s, i) => (
@@ -457,7 +601,7 @@ Developing people rests on three factors. Sense of achievement answers “why do
           }
         </div>
 
-        <h3 class="sub-h"><span class="no">2.4</span>Performance review <span class="sub-h-note">the basis for promotion</span></h3>
+        <h3 class="sub-h"><span class="no">2.6</span>Performance review <span class="sub-h-note">the basis for promotion</span></h3>
         <div class="flow">
           {
             reviewSteps.map((s, i) => (
@@ -714,8 +858,6 @@ Hiring has to balance accuracy and speed: each round answers exactly one questio
     gap: 10px;
     align-items: baseline;
     justify-content: center;
-    flex-wrap: wrap;
-    text-align: center;
   }
 
   .sub-h .no {
@@ -764,7 +906,6 @@ Hiring has to balance accuracy and speed: each round answers exactly one questio
   .round,
   .rank,
   .rating,
-  .row,
   .step,
   .exhibit {
     background: rgba(23, 20, 15, 0.04);
@@ -781,7 +922,6 @@ Hiring has to balance accuracy and speed: each round answers exactly one questio
   .case-chapter--alt .round,
   .case-chapter--alt .rank,
   .case-chapter--alt .rating,
-  .case-chapter--alt .row,
   .case-chapter--alt .step,
   .case-chapter--alt .exhibit {
     background: var(--color-bg);
@@ -1092,29 +1232,172 @@ Hiring has to balance accuracy and speed: each round answers exactly one questio
     font-weight: 600;
   }
 
-  /* Growth rows */
-  .rows {
-    display: grid;
-    gap: 10px;
+  .factor-link {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-accent);
   }
 
-  .row {
-    display: grid;
-    grid-template-columns: 120px minmax(0, 1fr) 190px;
-    gap: var(--space-3);
-    align-items: start;
-  }
-
-  .row p {
-    font-size: 14px;
-    color: var(--color-ink-soft);
-    line-height: 1.6;
+  .factor-link:hover {
+    text-decoration: underline;
   }
 
   .owner {
     font-size: 13px;
     font-weight: 600;
     color: var(--color-accent);
+  }
+
+  /* Three ways */
+  .grid2--ways {
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1fr);
+    align-items: stretch;
+  }
+
+  .grid2--ways .exhibit {
+    display: grid;
+    align-content: center;
+  }
+
+  .grid2--ways .exhibit svg {
+    min-width: 0;
+    max-width: 440px;
+    margin-inline: auto;
+  }
+
+  .way-list {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .way-list .card {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+  }
+
+  .way-list .card p,
+  .way-list .card-eyebrow {
+    margin: 0;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .chip {
+    border: 1px solid var(--color-line);
+    border-radius: 100px;
+    padding: 3px 10px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .donut .d-ring circle {
+    fill: none;
+    stroke-width: 88;
+  }
+
+  .donut .d-a {
+    stroke: var(--color-accent);
+  }
+
+  .donut .d-b {
+    stroke: var(--color-ink);
+  }
+
+  .donut .d-c {
+    stroke: var(--color-ink-soft);
+  }
+
+  .donut .d-sep line {
+    stroke: var(--color-bg);
+    stroke-width: 5;
+  }
+
+  .donut .d-core {
+    fill: rgba(23, 20, 15, 0.04);
+  }
+
+  .donut .d-title {
+    font-size: 21px;
+    font-weight: 700;
+    fill: var(--color-ink);
+  }
+
+  .donut .d-sub {
+    font-size: 12px;
+    fill: var(--color-ink-soft);
+  }
+
+  .donut .d-name {
+    font-size: 20px;
+    font-weight: 700;
+    fill: #fff;
+  }
+
+  .donut .d-tag {
+    font-size: 12px;
+    fill: rgba(255, 255, 255, 0.85);
+  }
+
+  /* Onboarding matrix */
+  .matrix {
+    display: grid;
+    grid-template-columns: 7em repeat(5, minmax(0, 1fr));
+    min-width: 900px;
+    background: var(--color-bg);
+    border: 1px solid var(--color-line);
+    border-radius: 20px;
+    overflow: hidden;
+    text-align: left;
+  }
+
+  .mx-head,
+  .mx-who,
+  .mx-cell {
+    padding: 14px 16px;
+    border-left: 1px solid var(--color-line);
+  }
+
+  .mx-head {
+    font-size: 13px;
+    font-weight: 700;
+    background: rgba(23, 20, 15, 0.04);
+  }
+
+  .mx-who,
+  .mx-cell {
+    border-top: 1px solid var(--color-line);
+  }
+
+  .mx-corner,
+  .mx-who {
+    border-left: none;
+  }
+
+  .mx-who {
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .mx-cell ul {
+    font-size: 13px;
+    line-height: 1.5;
+    padding-left: 1.1em;
+  }
+
+  .mx-cell li:first-child {
+    margin-top: 0;
+  }
+
+  .share-who {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-accent);
+    margin-top: 4px;
   }
 
   /* Ranks */
@@ -1329,14 +1612,10 @@ Hiring has to balance accuracy and speed: each round answers exactly one questio
     .factors,
     .grid2,
     .grid2--radar,
+    .grid2--ways,
     .grid3,
     .criteria {
       grid-template-columns: minmax(0, 1fr);
-    }
-
-    .row {
-      grid-template-columns: minmax(0, 1fr);
-      gap: var(--space-1);
     }
 
     .flow .arrow {
