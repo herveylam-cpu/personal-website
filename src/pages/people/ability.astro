@@ -282,45 +282,59 @@ Monee is at the Growth stage, and the design team is currently a Business Driven
           of design, and the team's positioning should shift with it.
         </p>
         <div class="exhibit exhibit--plain scroll-x">
-          <svg class="curve" viewBox="0 0 1000 450" role="img" aria-label="Product and company lifecycle S-curve: Start up, Growth, Maturity, Stagnation">
-            <g class="grid-lines">
-              <line x1="244" y1="30" x2="244" y2="380"></line>
-              <line x1="500" y1="30" x2="500" y2="380"></line>
-              <line x1="756" y1="30" x2="756" y2="380"></line>
+          <svg class="curve" viewBox="0 30 1000 446" role="img" aria-label="Product and company lifecycle S-curve: Start up, Growth, Maturity, Stagnation">
+            <defs>
+              <linearGradient id="bandL" x1="0" x2="1">
+                <stop offset="0" stop-color="#17140f" stop-opacity="0"></stop>
+                <stop offset="1" stop-color="#17140f" stop-opacity="0.12"></stop>
+              </linearGradient>
+              <linearGradient id="bandR" x1="0" x2="1">
+                <stop offset="0" stop-color="#17140f" stop-opacity="0.12"></stop>
+                <stop offset="1" stop-color="#17140f" stop-opacity="0"></stop>
+              </linearGradient>
+            </defs>
+            <g class="c-rules">
+              <line x1="12" y1="318" x2="12" y2="430"></line>
+              <line x1="268" y1="158" x2="268" y2="430"></line>
+              <line x1="524" y1="46" x2="524" y2="430"></line>
+              <line x1="780" y1="44" x2="780" y2="430"></line>
             </g>
-            <rect x="0" y="398" width="488" height="38" class="c-bandbg"></rect>
-            <rect x="512" y="398" width="488" height="38" class="c-bandbg"></rect>
-            <text x="244" y="422" class="c-band" text-anchor="middle">User Acquisition</text>
-            <text x="756" y="422" class="c-band" text-anchor="middle">User Retention</text>
-            <path d="M20,322 C70,322 80,320 116,320 C220,320 280,296 372,250 C470,201 520,112 628,90 C720,72 800,66 884,64" class="c-line"></path>
-            <path d="M884,64 C920,60 950,50 985,30" class="c-dash"></path>
-            <path d="M884,64 C920,80 950,110 985,150" class="c-dash"></path>
+            <rect x="12" y="430" width="510" height="38" fill="url(#bandL)"></rect>
+            <rect x="526" y="430" width="474" height="38" fill="url(#bandR)"></rect>
+            <text x="268" y="454" class="c-band" text-anchor="middle">User Acquisition</text>
+            <text x="762" y="454" class="c-band" text-anchor="middle">User Retention</text>
+            <path d="M12,405 C100,411 192,399 268,373 C342,347 402,235 524,180 C614,139.5 702,130 780,136" class="c-line"></path>
+            <path d="M780,136 C850,134 920,120 990,92" class="c-dash"></path>
+            <path d="M780,136 C850,140 920,170 985,230" class="c-dash"></path>
+            <circle cx="268" cy="373" r="16" class="c-now"></circle>
             <g class="c-dots">
-              <circle cx="116" cy="320" r="8"></circle>
-              <circle cx="372" cy="250" r="8"></circle>
-              <circle cx="628" cy="90" r="8"></circle>
-              <circle cx="884" cy="64" r="8"></circle>
+              <circle cx="12" cy="405" r="8"></circle>
+              <circle cx="268" cy="373" r="8"></circle>
+              <circle cx="524" cy="180" r="8"></circle>
+              <circle cx="780" cy="136" r="8"></circle>
             </g>
-            <circle cx="372" cy="250" r="14" class="c-now"></circle>
+            <g class="c-tag">
+              <rect x="214" y="300" width="108" height="24" rx="12"></rect>
+              <text x="268" y="316" text-anchor="middle">Monee is here</text>
+            </g>
             <g class="c-txt">
-              <text x="23" y="190">Core feature development</text>
-              <text x="23" y="208">Brand establishment</text>
-              <text x="23" y="236" class="c-stage">Start up</text>
-              <text x="279" y="322">Core feature development</text>
-              <text x="279" y="340">Brand awareness</text>
-              <text x="279" y="358">Experience enhancement</text>
-              <text x="279" y="384" class="c-stage">Growth</text>
-              <text x="372" y="198" class="c-here" text-anchor="middle">Monee is here</text>
-              <text x="535" y="160">Optimize operating cost</text>
-              <text x="535" y="178">Explore new scenarios</text>
-              <text x="535" y="196">Increase ROI</text>
-              <text x="535" y="224" class="c-stage">Maturity</text>
-              <text x="791" y="200">Key feature operations</text>
-              <text x="791" y="218">New business exploration</text>
-              <text x="791" y="246" class="c-stage">Stagnation</text>
-              <text x="791" y="276">The dashed lines show the two</text>
-              <text x="791" y="294">ways out of stagnation: find new</text>
-              <text x="791" y="312">growth, or keep sliding.</text>
+              <text x="24" y="331">Core feature development</text>
+              <text x="24" y="349">Brand establishment</text>
+              <text x="24" y="377" class="c-stage">Start up</text>
+              <text x="280" y="170">Core feature development</text>
+              <text x="280" y="188">Brand awareness</text>
+              <text x="280" y="206">Experience enhancement</text>
+              <text x="280" y="234" class="c-stage">Growth</text>
+              <text x="536" y="58">Optimize operating cost</text>
+              <text x="536" y="76">Explore new scenarios</text>
+              <text x="536" y="94">Increase ROI</text>
+              <text x="536" y="122" class="c-stage">Maturity</text>
+              <text x="792" y="56">Key feature operations</text>
+              <text x="792" y="74">New business exploration</text>
+              <text x="792" y="102" class="c-stage">Stagnation</text>
+              <text x="792" y="290">The dashed lines show the two</text>
+              <text x="792" y="308">ways out of stagnation: find new</text>
+              <text x="792" y="326">growth, or keep sliding.</text>
             </g>
           </svg>
         </div>
@@ -1025,18 +1039,14 @@ Hiring has to balance accuracy and speed: each round answers exactly one questio
   }
 
   /* Lifecycle curve */
-  .curve .grid-lines line {
-    stroke: var(--color-line);
-    stroke-width: 1;
-  }
-
-  .curve .c-bandbg {
-    fill: rgba(23, 20, 15, 0.06);
+  .curve .c-rules line {
+    stroke: rgba(23, 20, 15, 0.16);
+    stroke-width: 2;
   }
 
   .curve .c-band {
     font-size: 15px;
-    font-weight: 700;
+    font-weight: 600;
     fill: var(--color-ink);
   }
 
@@ -1061,9 +1071,7 @@ Hiring has to balance accuracy and speed: each round answers exactly one questio
   }
 
   .curve .c-now {
-    fill: var(--color-accent-soft);
-    stroke: var(--color-accent);
-    stroke-width: 2;
+    fill: rgba(255, 96, 0, 0.18);
   }
 
   .curve .c-txt text {
@@ -1071,10 +1079,14 @@ Hiring has to balance accuracy and speed: each round answers exactly one questio
     fill: var(--color-ink-soft);
   }
 
-  .curve .c-txt .c-here {
-    font-size: 15px;
-    font-weight: 700;
+  .curve .c-tag rect {
     fill: var(--color-accent);
+  }
+
+  .curve .c-tag text {
+    font-size: 12px;
+    font-weight: 700;
+    fill: #fff;
   }
 
   .curve .c-txt .c-stage {
