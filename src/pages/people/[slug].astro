@@ -6,7 +6,7 @@ export function getStaticPaths() {
   // Slugs with their own dedicated page file are excluded so they
   // don't collide over the same URL.
   return peopleTopics
-    .filter((topic) => !["ability", "consensus"].includes(topic.slug))
+    .filter((topic) => !["ability", "consensus", "platform"].includes(topic.slug))
     .map((topic) => ({
       params: { slug: topic.slug },
       props: { topic },

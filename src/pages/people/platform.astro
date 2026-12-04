@@ -1,0 +1,2017 @@
+---
+// People › Platform — content translated from the outline doc
+// "设计团队平台：AI 驱动的基础设施与组织变革" (Nov 2026). Presentation borrows
+// a few patterns from the Alibaba Cloud "Vibe Designing Playbook" reference
+// (layered-stack diagrams, a numbered pipeline flow, a closed-loop generator
+// ⇄ evaluator diagram, a six-dimension framework), redrawn in this site's
+// own ink / ink-soft / accent palette and card language.
+import { Image } from "astro:assets";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import platformImage from "../../assets/people/platform.png";
+
+const chapters = [
+  { n: "01", title: "Why a platform", href: "#why" },
+  { n: "02", title: "The design system", href: "#system" },
+  { n: "03", title: "The organization", href: "#org" },
+  { n: "04", title: "Roadmap", href: "#roadmap" },
+];
+
+const judgments = [
+  {
+    t: "Structured infrastructure is the foundation",
+    d: "An AI-native design system lives or dies on how well its rules are structured for a machine to read — not on how good the model is.",
+  },
+  {
+    t: "Speed multiplies debt, not just output",
+    d: "Once engineering ships 3–4x faster, the bottleneck moves to design, QA and product decisions. Monee's PM-to-designer ratio is already about 12:1, and design is already the constraint — a faster engineering side only sharpens that.",
+  },
+  {
+    t: "The job shifts from designing interfaces to designing the conditions they get built correctly under",
+    d: "That requires roles, job scope and how the platform team is organized to change too — not a new AI tool bolted onto the existing division of labor.",
+  },
+];
+
+const phaseOverview = [
+  {
+    tag: "Phase 1",
+    t: "AI-native design system & delivery efficiency",
+    goal: "Get AI to produce reliably within the design system's constraints; automate the execution side of BAU requests.",
+    out: "A machine-readable design system, automated skills and governance rules, new delivery formats.",
+  },
+  {
+    tag: "Phase 2",
+    t: "Organizational change",
+    goal: "Move designers from executors to owners of decisions and rules.",
+    out: "New role definitions, new job scope, a dedicated design platform team.",
+  },
+];
+
+// 2.1 — six machine-readable layers, surface to foundation.
+const layers = [
+  { t: "Perception layer", cn: "感知层", q: "What does the design look like", out: "design.md — color roles, type scale, spacing, component traits and “never use…” constraints, with the why written in.", owner: "Design Platform team", cadence: "Manually, when the brand or guidelines change" },
+  { t: "Component layer", cn: "组件层", q: "What do we build with", out: "Production components in Storybook, exposed through MCP: an inventory, prop types, story examples.", owner: "FE & Design Platform", cadence: "Auto-generated with every release" },
+  { t: "Metadata layer", cn: "元数据层", q: "How and why to use it", out: "Structured metadata per component: usage, aiHints, variants, composition, anti-patterns.", owner: "Design-system designer, AI-assisted", cadence: "Triggered by component API changes" },
+  { t: "Index layer", cn: "索引层", q: "What exists, and where", out: "A codebase index: component inventory, dependencies, adoption — kept to a few thousand tokens.", owner: "Automated scan scripts", cadence: "Re-scanned on every commit" },
+  { t: "Reasoning layer", cn: "推理层", q: "Which one to pick", out: "CLAUDE.md and rules: find an existing pattern first, compose over create, self-check Do / Don't before output.", owner: "Design lead", cadence: "Iterated from feedback" },
+  { t: "Governance layer", cn: "治理层", q: "Can we trust it", out: "Token audits, component-usage tests, CI checks — not just whether a token exists, but whether its use violates intent.", owner: "Design Platform & FE", cadence: "Runs continuously" },
+];
+
+const buildPrinciples = [
+  { t: "Write the unspoken rules down", d: "The hard part isn't technical — it's turning the rules a designer follows unconsciously into enforceable constraints. A rule that's never written down is a rule AI won't follow." },
+  { t: "Audit before you generate", d: "Follow Audit → Report → Compose: audit the existing codebase first (duplicate components, code that routes around the component system, unused atoms), review continuously, and only then let AI generate pages." },
+  { t: "Add constraints for a financial product", d: "Amounts, KYC, repayment, risk warnings, compliance copy and multi-market localization are Monee's own high-risk scenarios — code them as negative constraints and anti-patterns first (see domain.md)." },
+];
+
+// 2.2 — declarations define "what's good", contracts define "how to get there".
+const declarations = [
+  { t: "spec.md", d: "Feature definition, state flow, edge cases, acceptance criteria — six layers: positioning, information architecture, core flow, component detail, edge cases, acceptance.", miss: "The main flow runs, but empty, error and no-permission states vanish." },
+  { t: "domain.md", d: "Domain semantics, risk coding, the edges of a business action.", miss: "The page reads like generic SaaS, not a financial product; risky actions get treated too lightly." },
+  { t: "craft.md", d: "Typography, hierarchy, motion, state feedback — the craft that cuts across every business line.", miss: "Feature-complete, but reads as an AI template at a glance." },
+  { t: "design.md", d: "Tokens, visual roles, state derivation, gap handling.", miss: "Colors, sizes and motion durations scattered across the code." },
+  { t: "components", d: "A component's semantic boundaries and where it fits.", miss: "Looks like the right component, used for the wrong meaning — Badge mixed up with Tag." },
+  { t: "template", d: "Page skeleton, the starting structure for a scenario.", miss: "The skeleton gets guessed from scratch; a list page turns into a wall of cards." },
+];
+
+const contracts = [
+  { t: "skill", d: "When and in what order the declarations get read into the generation chain.", miss: "Plenty of standards, but none of them reach the pipeline." },
+  { t: "evaluator", d: "How to judge, after the fact, whether the output matches the declarations.", miss: "You know what good looks like, but can't say where this version falls short." },
+];
+
+const domainRules = [
+  { t: "A stable mapping from semantics to visuals", industry: "Risk levels map to semantic tokens every time; color encodes risk, not decoration.", monee: "Overdue / due / under review / rejected / success states mapped to tokens; amount sign and currency formatting." },
+  { t: "Irreversible actions", industry: "Require a second confirmation, with copy that states the consequence — not just “Are you sure?”", monee: "Confirmation rules and consequence copy for transfers, repayments, unlinking, account closure, limit changes." },
+  { t: "Sensitive fields", industry: "Masked by default; shown in full only after an explicit tap, with that view logged.", monee: "Masking and display rules for card numbers, ID numbers, phone numbers, balances; each market's disclosure copy." },
+];
+
+const durationTiers = [
+  { t: "< 300ms", d: "Nothing shown" },
+  { t: "300ms – 2s", d: "A skeleton" },
+  { t: "2s – 10s", d: "A loader, with copy" },
+  { t: "> 10s", d: "A timeout and a retry" },
+];
+
+const aiFlavorPatterns = ["The default blue-purple gradient", "Glassmorphism everywhere", "Equal-size card grids", "Bouncy animation"];
+
+const skills = [
+  { t: "Component selection", d: "Picks the right component and variant from the index and metadata for a given requirement.", replaces: "Designers looking up specs, PMs double-checking" },
+  { t: "PRD → Spec breakdown", d: "Breaks a PRD into UI-anchored logical units and produces spec.md.", replaces: "Designers untangling requirement logic" },
+  { t: "Page generation", d: "Calls production components per spec and self-corrects through Storybook testing.", replaces: "Drawing the interface for BAU requests" },
+  { t: "Token & guideline audit", d: "Scans designs and code for rule violations, traced back to the layer that caused it.", replaces: "Manual design walkthroughs" },
+  { t: "Adoption & health reports", d: "Counts component instances and surfaces “shadow implementations.”", replaces: "Periodic design-system stocktaking" },
+  { t: "Templated marketing assets", d: "Batch-generates banners and campaign pages within brand constraints.", replaces: "Regional teams repeatedly supporting local GD work" },
+];
+
+const loopNotes = [
+  { t: "Sort by page type first", d: "Conversion pages, task pages (consoles, chat UIs) and judgement pages (dashboards, documents) fail in different ways — pick the right ruler before scoring." },
+  { t: "Score on evidence, not impression", d: "The page actually gets opened in a browser, screenshotted, clicked. Every point lost traces to a specific piece of evidence." },
+  { t: "Blocking issues veto the average", d: "An unclear primary task, a broken core path, wrong domain logic, or a generic-template feel fail the page outright — a high average can't paper over a fatal flaw." },
+  { t: "The bar moves with maturity", d: "A draft is judged on direction, a prototype on its core path, a release gate on production-readiness. The same issue carries different weight at each stage." },
+  { t: "Feedback names the material, not “try again”", d: "Not “polish this more” — which specific judgement failed, where the evidence is, and what to fix first in the next pass." },
+  { t: "Stopping rules", d: "Stop once the bar is met. Flag a plateau after several rounds with no improvement. Roll back if the score drops." },
+];
+
+// 2.4 — six evaluation dimensions, drawn as an unfilled hexagon (a framework,
+// not a score) rather than a radar comparison.
+const dimensions = [["Product", "intent"], ["Business", "credibility"], ["Information", "architecture"], ["Interaction", "readiness"], ["Craft"], ["Visual", "brand"]];
+const HCX = 230, HCY = 220, HR = 140;
+const hpt = (i: number, r: number): [number, number] => {
+  const a = -Math.PI / 2 + (i * 2 * Math.PI) / dimensions.length;
+  return [HCX + Math.cos(a) * r * HR, HCY + Math.sin(a) * r * HR];
+};
+const hexPoints = dimensions.map((_, i) => hpt(i, 1).map((v) => v.toFixed(1)).join(",")).join(" ");
+const hexSpokes = dimensions.map((_, i) => hpt(i, 1));
+const hexLabels = dimensions.map((lines, i) => {
+  const [x, y] = hpt(i, 1.26);
+  const anchor = Math.abs(x - HCX) < 10 ? "middle" : x < HCX ? "end" : "start";
+  return { x, y, anchor, lines };
+});
+
+const deliveryBefore = [
+  { k: "Designer's input", now: "A to-do PM has already broken down", next: "A structured product blueprint: spec.md, describing the information architecture in objects, relationships, actions and attributes (OOUX / ORCA)" },
+  { k: "Designer's output", now: "Figma files and redlines", next: "A spec document plus a runnable page built from production components" },
+  { k: "Design guidelines", now: "Documents written for people", next: "A machine-readable rule set, versioned together with the components" },
+  { k: "Design to engineering", now: "Hand off, then a fidelity review", next: "The same components and codebase — generated output is compatible from the start" },
+  { k: "Quality assurance", now: "A human reviews every page", next: "Rules run automatically; a human reviews exceptions and new patterns" },
+  { k: "Tracing a problem", now: "Design and engineering point at each other", next: "The system locates the exact layer the decision went wrong in" },
+];
+
+const pipeline = [
+  { t: "Understand & plan", uses: "spec, design.md", out: "A six-layer spec plus this page's visual spec" },
+  { t: "Information architecture", uses: "template", out: "A structure matched to the scenario; a few options compared when the direction isn't clear" },
+  { t: "Component design", uses: "components, domain.md", out: "A page with real components and real business semantics" },
+  { t: "Interaction design", uses: "craft, spec", out: "Non-ideal states and feedback: empty, loading, failure, no permission" },
+  { t: "Evaluation", uses: "evaluator", out: "A pass report, or feedback pointed at a specific declaration" },
+];
+
+const routes = [
+  { t: "Direct delivery", when: "Pages with a clear structure and established components or visual rules (most BAU)", d: "Generates a runnable prototype straight from declarations and contracts." },
+  { t: "Figma-assisted", when: "Pages with real visual complexity that still need working out", d: "The main pipeline plans the structure, then Figma MCP refines it on canvas before writing back. Figma doesn't disappear — it moves from the main road to a side road for complex cases, so no designer has to leave the canvas they know overnight." },
+];
+
+const troubleshoot = [
+  { sym: "Main flow works, but empty / failure / no-permission states are missing", go: "spec" },
+  { sym: "The page doesn't read like a financial product", go: "domain.md" },
+  { sym: "The page has that “AI flavor”", go: "craft" },
+  { sym: "Colors, sizes and motion durations are scattered", go: "design.md" },
+  { sym: "Components used for the wrong meaning", go: "components" },
+  { sym: "The page structure itself is wrong", go: "template" },
+  { sym: "The evaluation can't say what's wrong", go: "evaluator" },
+];
+
+const roleShift = [
+  { was: "Hands off a design file, hopes it gets built right", now: "Codes the decision, owns the result it produces" },
+  { was: "Keeps things consistent through review", now: "Keeps things consistent through infrastructure" },
+  { was: "Knowledge lives in one person's head", now: "Knowledge is coded into enforceable constraints" },
+  { was: "Designs the interface", now: "Designs the conditions the interface gets built correctly under" },
+];
+
+const paths = [
+  { t: "Business Designer", value: "Grow revenue", focus: "Gets involved before the PRD; defines the problem, the information architecture and the approach; writes spec, drives AI generation, reviews the key calls.", owns: "Business metrics and experience metrics" },
+  { t: "Design Engineer", sub: "AI full-stack designer", value: "Raise efficiency", focus: "Carries a project alone, from design through to front-end hand-off; turns new patterns into components and skills.", owns: "Delivery efficiency and release quality" },
+  { t: "Design Platform", value: "Make the other two possible", focus: "Maintains the six-layer infrastructure — rules, metadata, skills, audits; trains the team.", owns: "Visual and behavioral consistency, system-wide" },
+];
+
+const fluency = [
+  { t: "Delegate", d: "Hand a task to AI effectively" },
+  { t: "Describe", d: "State the result you need clearly" },
+  { t: "Discern", d: "Judge the quality of the output", key: true },
+  { t: "Diligence", d: "Stay rigorous while using AI" },
+];
+
+const jobScope = [
+  { role: "Business-line designer", less: "Drawing BAU interfaces, annotating redlines, fidelity reviews", more: "Defining requirements and information architecture, writing spec, judging the approach, tracking post-launch data" },
+  { role: "Team lead", less: "Reviewing every design page one by one", more: "Reviewing the rules and the exceptions; deciding what can be automated and what needs a human; calibrating the evaluator with good and bad cases" },
+  { role: "Design platform", less: "Scattered, part-time guideline maintenance", more: "Maintaining declarations, skills and evaluators full-time; working through gaps.log; owning the audit results" },
+  { role: "PM", less: "Breaking every to-do down for designers", more: "Self-serving low-risk BAU within the constraints; co-defining the problem with designers" },
+  { role: "Local GD", less: "Repetitive asset production", more: "Generating from templates within brand constraints, spending the freed time on local insight" },
+];
+
+const orgPoints = [
+  { t: "Stay centralized", d: "A machine-readable design system is shared infrastructure across every business line; only one rule set keeps things consistent. Split designers across business lines and nobody builds or maintains it." },
+  { t: "The platform group becomes a dedicated team", d: "Today it's carried part-time by senior people across each line — worth roughly 7–8 FTEs. Start with 2–3 dedicated roles: a design-system designer and a design engineer, building the component library and CI together with FE. It sits at the intersection of DesignOps and DevOps." },
+  { t: "Business-line designers pair up", d: "A “business-oriented + AI full-stack” combination: the business-oriented designer owns direction and judgement, the AI full-stack designer owns efficient execution." },
+  { t: "Rethink the PM-to-design ratio", d: "At today's ratio, design can only do execution. Once the platform absorbs BAU execution, designers' time frees up for business involvement — moving from design execution to product design owner." },
+  { t: "Update the competency model in step", d: "AI fluency enters the competency model, hiring bar and promotion criteria; the half-yearly positioning conversation is where each designer picks a path." },
+];
+
+const roadmap = [
+  { t: "Audit", time: "Months 1–2", actions: ["Build the index layer", "Have AI audit the existing component library and tokens", "Nail down design.md"], done: "An adoption report exists — duplicate components, shadow implementations and token violations counted." },
+  { t: "Report", time: "Months 2–4", actions: ["Add metadata for core components", "Draft the first domain.md, craft.md and components doc", "Connect Storybook MCP; put token audits into CI"], done: "Core component metadata coverage is complete, and the audit runs continuously." },
+  { t: "Compose", time: "Months 4–6", sub: "pilot", actions: ["Pilot spec → page generation on one business line (the one under the most ratio pressure)", "Ship the first evaluator — draft and prototype modes first", "Define the BAU automation boundary"], done: "Pilot data exists: delivery cycle time, rework rate, how designers' time shifted." },
+  { t: "Organizational adjustment", time: "Months 6–12", actions: ["Stand up a dedicated Design Platform team", "Publish the three role definitions", "Update the competency model, hiring and promotion criteria", "Roll out to other business lines"], done: "Every designer has a clear path, and the platform has dedicated owners." },
+];
+---
+
+<BaseLayout
+  title="Platform — Lin Hongyu"
+  description="Building an AI-native design platform: turning design decisions into infrastructure AI can read, execute and check — then reorganizing the team around it."
+>
+  <div class="case-page">
+    <section class="section case-hero">
+      <div class="wrap case-hero-center">
+        <h1>An AI-native design platform: infrastructure first, then the organization</h1>
+        <p class="case-subtitle">
+          We're building a team that moves in step and ships efficiently. An AI design platform
+          is the means to that end: turn design decisions into infrastructure AI can read,
+          execute and check — then reorganize the team around it.
+        </p>
+        <nav class="qnav" aria-label="Chapters">
+          {
+            chapters.map((c) => (
+              <a href={c.href} class="pill">
+                <b>{c.n}</b>
+                {c.title}
+              </a>
+            ))
+          }
+        </nav>
+      </div>
+      <div class="wrap">
+        <div class="case-hero-banner-frame">
+          <Image
+            src={platformImage}
+            alt="A phone showing the Monee app, next to design-related desk objects"
+            widths={[800, 1200, 1600, 2000]}
+            sizes="100vw"
+            class="case-hero-banner-img"
+          />
+        </div>
+      </div>
+    </section>
+
+    <!-- 01 Why -->
+    <section class="section case-chapter" id="why">
+      <div class="wrap">
+        <header class="sh">
+          <p class="eyebrow"><span class="no">01</span>Why</p>
+          <h2>Why this needs a platform, not a tool</h2>
+        </header>
+
+        <div class="grid3">
+          {
+            judgments.map((j, i) => (
+              <div class="tile card">
+                <p class="card-eyebrow">Judgment {i + 1}</p>
+                <h4>{j.t}</h4>
+                <p class="muted small">{j.d}</p>
+              </div>
+            ))
+          }
+        </div>
+
+        <h3 class="sub-h"><span class="no">1.1</span>Two phases</h3>
+        <div class="phase-overview">
+          {
+            phaseOverview.map((p) => (
+              <div class="tile phase-card">
+                <p class="card-eyebrow">{p.tag}</p>
+                <h4>{p.t}</h4>
+                <p class="phase-row"><span>Goal</span>{p.goal}</p>
+                <p class="phase-row"><span>Output</span>{p.out}</p>
+              </div>
+            ))
+          }
+        </div>
+        <p class="conclude">
+          Design has to lead this, not engineering or PM. A model can execute judgement, reuse it
+          and apply it at scale — but someone who understands design has to define what “good”
+          means first. The team's taste stops being something a few people verify in the moment,
+          and becomes a capability the whole system keeps calling on.
+        </p>
+      </div>
+    </section>
+
+    <!-- 02 System -->
+    <section class="section case-chapter case-chapter--alt" id="system">
+      <div class="wrap">
+        <header class="sh">
+          <p class="eyebrow"><span class="no">02</span>Phase 1</p>
+          <h2>Building the AI-native design system</h2>
+        </header>
+        <p class="sub-p">
+          The goal is to get AI to produce reliably within Monee's design system — not to create
+          freely. The existing UI/UX guideline, UI/UX tokens, FE tokens and asset library are
+          written for people to read; AI can't read them, so it invents tokens that don't exist
+          and rebuilds components that already do.
+        </p>
+
+        <h3 class="sub-h"><span class="no">2.1</span>Six machine-readable layers</h3>
+        <p class="sub-p">
+          The architecture breaks into six layers. Each one answers a different question AI needs
+          answered, with its own owner and its own way of staying current.
+        </p>
+        <div class="stack">
+          {
+            layers.map((l, i) => (
+              <div class="layer-row">
+                <div class="layer-dot">{i + 1}</div>
+                <div class="layer-main">
+                  <p class="layer-top"><b>{l.t}</b><span>{l.cn}</span></p>
+                  <p class="layer-q">“{l.q}”</p>
+                  <p class="muted small">{l.out}</p>
+                  <p class="layer-meta"><span>Owner</span>{l.owner}<span>Updates</span>{l.cadence}</p>
+                </div>
+              </div>
+            ))
+          }
+        </div>
+
+        <div class="grid3">
+          {
+            buildPrinciples.map((p, i) => (
+              <div class="tile card">
+                <p class="card-eyebrow">Principle {i + 1}</p>
+                <h4>{p.t}</h4>
+                <p class="muted small">{p.d}</p>
+              </div>
+            ))
+          }
+        </div>
+
+        <h3 class="sub-h"><span class="no">2.2</span>Who writes what: declarations and contracts</h3>
+        <p class="sub-p">
+          The six layers describe how AI reads the design system. Split across the team, the
+          material falls into two kinds — declarations define what “good” means, contracts define
+          how to get there. The split wasn't designed up front; it came out of repeated
+          generation failures.
+        </p>
+        <div class="decl-icons" aria-hidden="true">
+          <div class="di-pair">
+            <svg class="di" viewBox="0 0 140 140">
+              <circle cx="70" cy="70" r="58" class="di-ring di-ring--0"></circle>
+              <circle cx="70" cy="70" r="38" class="di-ring di-ring--1"></circle>
+              <circle cx="70" cy="70" r="18" class="di-ring di-ring--2"></circle>
+              <circle cx="70" cy="70" r="4" class="di-dot"></circle>
+            </svg>
+            <p class="di-label"><b>Declarations</b>What's good · the aim</p>
+          </div>
+          <div class="di-pair">
+            <svg class="di" viewBox="0 0 140 140">
+              <path d="M70,18 a52,52 0 1,1 -36.8,86.8" class="di-loop di-loop--0"></path>
+              <path d="M70,122 a52,52 0 1,1 36.8,-86.8" class="di-loop di-loop--1"></path>
+              <path d="M33.2,104.8 l-10,2 l4,-11" class="di-arrow"></path>
+              <path d="M106.8,33.2 l10,-2 l-4,11" class="di-arrow"></path>
+            </svg>
+            <p class="di-label"><b>Contracts</b>How it's done · the loop</p>
+          </div>
+        </div>
+        <div class="decl-wrap">
+          <p class="decl-h">Declarations <span>— six documents</span></p>
+          <div class="grid3 grid3--stretch">
+            {
+              declarations.map((d) => (
+                <div class="tile decl">
+                  <h4>{d.t}</h4>
+                  <p class="muted small">{d.d}</p>
+                  <p class="decl-miss"><span>Missing</span>{d.miss}</p>
+                </div>
+              ))
+            }
+          </div>
+          <p class="decl-h decl-h--contract">Contracts <span>— two mechanisms</span></p>
+          <div class="grid2">
+            {
+              contracts.map((c) => (
+                <div class="tile decl decl--contract">
+                  <h4>{c.t}</h4>
+                  <p class="muted small">{c.d}</p>
+                  <p class="decl-miss"><span>Missing</span>{c.miss}</p>
+                </div>
+              ))
+            }
+          </div>
+        </div>
+        <p class="note">
+          Declarations and contracts have to show up in pairs. Declarations alone pile up
+          documents nobody's pipeline uses; skills and scripts alone make for a busy pipeline with
+          no stable product language.
+        </p>
+
+        <h3 class="sub-h"><span class="no">2.2.1</span>domain.md: what makes Monee different from a generic product</h3>
+        <p class="sub-p">
+          A general model understands charts, lists and status colors, but not what they're
+          responsible for inside a financial product. Without domain.md, AI builds a page that
+          “would work for any product” — worse, it can make a dangerous action look casual and a
+          sensitive field look plain. domain.md writes down at least three kinds of rule.
+        </p>
+        <div class="domain-table">
+          <div class="dt-head">Rule type</div>
+          <div class="dt-head">Industry practice</div>
+          <div class="dt-head dt-head--accent">What Monee writes</div>
+          {
+            domainRules.map((r) => (
+              <>
+                <div class="dt-cell dt-cell--k">{r.t}</div>
+                <div class="dt-cell muted small">{r.industry}</div>
+                <div class="dt-cell dt-cell--accent small">{r.monee}</div>
+              </>
+            ))
+          }
+        </div>
+
+        <h3 class="sub-h"><span class="no">2.2.2</span>Two mechanisms that keep the system running</h3>
+        <div class="grid2">
+          <div class="tile card">
+            <h4>Write craft as checkable rules, not adjectives</h4>
+            <p class="muted small">
+              “Keep color restrained” becomes “no more than 3 brand-color accents on one screen.”
+              A loading state gets tiered by duration:
+            </p>
+            <div class="duration-bar">
+              {
+                durationTiers.map((t) => (
+                  <div class="duration-seg">
+                    <b>{t.t}</b>
+                    <span>{t.d}</span>
+                  </div>
+                ))
+              }
+            </div>
+            <p class="muted small" style="margin-top:var(--space-2)">
+              “AI flavor” gets listed as an explicit anti-pattern too:
+            </p>
+            <div class="chips">
+              {aiFlavorPatterns.map((p) => <span class="chip">{p}</span>)}
+            </div>
+          </div>
+          <div class="tile card">
+            <h4>Fail legally — gaps.log</h4>
+            <p class="muted small">
+              When AI can't find a matching token or component, it doesn't fake a value to route
+              around the system — it logs the gap in a set format. That log becomes next
+              iteration's requirement list for the design system.
+            </p>
+          </div>
+        </div>
+
+        <h3 class="sub-h"><span class="no">2.3</span>Automating execution</h3>
+        <p class="sub-p">
+          Once the infrastructure is in place, wrap the repetitive execution work into skills
+          (reusable capabilities), rules (project-specific constraints) and instructions (when to
+          call what).
+        </p>
+        <div class="grid3">
+          {
+            skills.map((s) => (
+              <div class="tile card">
+                <h4>{s.t}</h4>
+                <p class="muted small">{s.d}</p>
+                <p class="skill-replaces"><span>Replaces</span>{s.replaces}</p>
+              </div>
+            ))
+          }
+        </div>
+        <p class="note">
+          The line has to be explicit: low-risk, clearly-specified BAU gets done by AI inside the
+          constraints, with human review at the key checkpoints; anything touching a new pattern,
+          a business judgement call or compliance stays designer-led. That line is also what Phase
+          2 uses to redraw job scope.
+        </p>
+
+        <h3 class="sub-h"><span class="no">2.4</span>Closing the evaluation loop</h3>
+        <p class="sub-p">
+          As generation speeds up, the scarcest thing becomes “who decides this version is good
+          enough.” Right now that's a human: AI produces a version, a designer flags the
+          problems, another version comes back — and a lot of the feedback isn't new. Judgements
+          like that should harden into an evaluator.
+        </p>
+        <div class="grid2 grid2--loop">
+          <div class="tile exhibit">
+            <svg class="loop" viewBox="0 0 440 280" role="img" aria-label="Generator and Evaluator in a closed loop: the generator proposes a version, the evaluator reviews it and either ships it or sends back a specific instruction">
+              <defs>
+                <marker id="loopArrowA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M0,0 L10,5 L0,10 Z" class="loop-marker loop-marker--a"></path>
+                </marker>
+                <marker id="loopArrowB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M0,0 L10,5 L0,10 Z" class="loop-marker loop-marker--b"></path>
+                </marker>
+              </defs>
+              <path d="M130,70 C220,20 290,20 325,77" class="loop-arc loop-arc--a" marker-end="url(#loopArrowA)"></path>
+              <path d="M330,210 C290,260 180,260 115,213" class="loop-arc loop-arc--b" marker-end="url(#loopArrowB)"></path>
+              <path d="M350,120 C380,130 390,150 380,170" class="loop-arc loop-arc--ship"></path>
+              <circle cx="80" cy="140" r="56" class="loop-node"></circle>
+              <circle cx="360" cy="140" r="56" class="loop-node loop-node--accent"></circle>
+              <text x="80" y="135" text-anchor="middle" class="loop-node-t">Generator</text>
+              <text x="80" y="153" text-anchor="middle" class="loop-node-s">proposes</text>
+              <text x="360" y="135" text-anchor="middle" class="loop-node-t loop-node-t--fff">Evaluator</text>
+              <text x="360" y="153" text-anchor="middle" class="loop-node-s loop-node-s--fff">reviews</text>
+              <text x="230" y="48" text-anchor="middle" class="loop-lbl">proposes a version</text>
+              <text x="220" y="248" text-anchor="middle" class="loop-lbl">a specific instruction back</text>
+              <g>
+                <rect x="382" y="168" width="52" height="24" rx="12" class="loop-ship"></rect>
+                <text x="408" y="184" text-anchor="middle" class="loop-ship-t">Ship</text>
+              </g>
+            </svg>
+          </div>
+          <div class="loop-notes">
+            {
+              loopNotes.map((n) => (
+                <div class="tile loop-note">
+                  <h4>{n.t}</h4>
+                  <p class="muted small">{n.d}</p>
+                </div>
+              ))
+            }
+          </div>
+        </div>
+        <p class="conclude">
+          Two rules hold the system together: the evaluator only looks at what was delivered,
+          never the generator's intent or explanation — a review judges the draft, not the idea in
+          the author's head. And the standard itself is maintained by people, outside the runtime:
+          good cases, bad cases and edge cases recalibrate it regularly. The standard isn't written
+          once — it grows out of the cases.
+        </p>
+
+        <h4 class="sub-h4">Six dimensions, weighted by page type</h4>
+        <div class="hex-wrap">
+          <svg class="hex" viewBox="0 0 460 440" role="img" aria-label="Six evaluation dimensions: product intent, business credibility, information architecture, interaction readiness, craft, visual brand">
+            {[0.34, 0.67, 1].map((r) => <polygon points={dimensions.map((_, i) => hpt(i, r).map((v) => v.toFixed(1)).join(",")).join(" ")} class="hex-ring" />)}
+            {hexSpokes.map(([x, y]) => <line x1={HCX} y1={HCY} x2={x} y2={y} class="hex-spoke" />)}
+            <polygon points={hexPoints} class="hex-shape"></polygon>
+            {
+              hexLabels.map((l) => (
+                <text x={l.x} y={l.y} text-anchor={l.anchor} class="hex-label">
+                  {l.lines.map((line, j) => <tspan x={l.x} dy={j ? 16 : l.lines.length > 1 ? -4 : 4}>{line}</tspan>)}
+                </text>
+              ))
+            }
+          </svg>
+        </div>
+
+        <h3 class="sub-h"><span class="no">2.5</span>The delivery shape changes</h3>
+        <div class="compare-table">
+          <div class="ct-head"></div>
+          <div class="ct-head">Now</div>
+          <div class="ct-head ct-head--accent">After Phase 1</div>
+          {
+            deliveryBefore.map((r) => (
+              <>
+                <div class="ct-k">{r.k}</div>
+                <div class="ct-cell muted small">{r.now}</div>
+                <div class="ct-cell ct-cell--accent small">{r.next}</div>
+              </>
+            ))
+          }
+        </div>
+
+        <h4 class="sub-h4">A new delivery chain: five steps, two routes</h4>
+        <p class="sub-p">
+          A one-line request no longer turns straight into a draft. It moves through five steps,
+          each with its own material and output.
+        </p>
+        <div class="flow">
+          {
+            pipeline.map((s, i) => (
+              <>
+                {i > 0 && <span class="arrow" aria-hidden="true">&rsaquo;</span>}
+                <div class="step">
+                  <p class="step-i">Step {i + 1}</p>
+                  <p class="step-t">{s.t}</p>
+                  <p class="step-uses"><span>Uses</span>{s.uses}</p>
+                  <p class="step-d">{s.out}</p>
+                </div>
+              </>
+            ))
+          }
+        </div>
+        <div class="grid2 routes">
+          {
+            routes.map((r) => (
+              <div class="tile card">
+                <h4>{r.t}</h4>
+                <p class="route-when">{r.when}</p>
+                <p class="muted small">{r.d}</p>
+              </div>
+            ))
+          }
+        </div>
+
+        <h4 class="sub-h4">A troubleshooting guide</h4>
+        <p class="sub-p">
+          When a page doesn't land, don't patch the whole thing over and over — work out which
+          category the problem belongs to, then go back to that one piece of material.
+        </p>
+        <div class="trouble">
+          {
+            troubleshoot.map((t) => (
+              <div class="trouble-row">
+                <p class="trouble-sym">{t.sym}</p>
+                <span class="trouble-arrow" aria-hidden="true">&rsaquo;</span>
+                <p class="trouble-go">{t.go}</p>
+              </div>
+            ))
+          }
+        </div>
+
+        <h3 class="sub-h"><span class="no">2.6</span>Looking ahead: the dynamic interface</h3>
+        <div class="vision-box">
+          <p class="card-eyebrow">Not in Phase 1's scope</p>
+          <p class="muted small">
+            Once agent capability shows up in Monee's own products — a service bot, a wealth or
+            lending assistant — users stop operating a page step by step and start stating intent
+            for an agent to carry out. Design's job expands from “help the user finish the action”
+            to “help the user judge whether the agent got it right”: what it did, on what basis,
+            where it's uncertain, whether it can be undone.
+          </p>
+          <p class="muted small">
+            Here the designer's deliverable isn't only pages and rules — it's a contract between
+            the agent and the interface: the agent only states intent, data, the available actions
+            and whether it needs the user to confirm; the client renders it with the design
+            system's own controlled components. Stable pages (home, settings, fixed flows) still
+            get designed up front; a dynamic interface only comes in where the task path, the
+            basis for judgement, or the user's decision point actually varies. In a financial
+            product, any step that touches money or authorization still needs the user's own
+            confirmation.
+          </p>
+          <p class="muted small">
+            How close this is to the current roadmap still needs a call — for now it's recorded as
+            a direction, not part of Phase 1's scope.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 Organization -->
+    <section class="section case-chapter" id="org">
+      <div class="wrap">
+        <header class="sh">
+          <p class="eyebrow"><span class="no">03</span>Phase 2</p>
+          <h2>The organization changes</h2>
+        </header>
+        <p class="sub-p">
+          Phase 1 hands the execution work to the system. Phase 2 has to answer: what do the
+          freed-up designers do, and who maintains the system itself? The conclusion cuts against
+          intuition — a company that actually understands this shift doesn't need fewer
+          designers, it needs a different kind: design judgement and systems thinking, plus enough
+          technical fluency to work at the interface between design and code.
+        </p>
+
+        <h3 class="sub-h"><span class="no">3.1</span>How the designer role changes</h3>
+        <div class="role-shift">
+          {
+            roleShift.map((r) => (
+              <div class="role-row">
+                <p class="role-was">{r.was}</p>
+                <span class="role-arrow" aria-hidden="true">&rsaquo;</span>
+                <p class="role-now">{r.now}</p>
+              </div>
+            ))
+          }
+        </div>
+
+        <h3 class="sub-h"><span class="no">3.2</span>Three paths</h3>
+        <div class="grid3 paths3">
+          {
+            paths.map((p, i) => (
+              <div class={`tile path3 path3--${i}`}>
+                <h4>{p.t}{p.sub && <span class="path3-sub">{p.sub}</span>}</h4>
+                <p class="path3-value">{p.value}</p>
+                <p class="muted small">{p.focus}</p>
+                <p class="path3-owns"><span>Accountable for</span>{p.owns}</p>
+              </div>
+            ))
+          }
+        </div>
+
+        <h3 class="sub-h"><span class="no">3.3</span>AI fluency, in four dimensions</h3>
+        <p class="sub-p">
+          All three paths need it. Discern is exactly where a designer's expertise sits — the part
+          of the job AI can't take over.
+        </p>
+        <div class="fluency-row">
+          <div class="traits">
+            {fluency.map((f) => <div class:list={["trait", { "trait--key": f.key }]}>{f.t}</div>)}
+          </div>
+          <div class="fluency-list">
+            {fluency.map((f) => <p class="muted small"><strong class:list={{ "accent-strong": f.key }}>{f.t}</strong> {f.d}</p>)}
+          </div>
+        </div>
+
+        <h3 class="sub-h"><span class="no">3.4</span>How job scope changes</h3>
+        <div class="jobscope">
+          <div class="js-head">Role</div>
+          <div class="js-head">Less</div>
+          <div class="js-head js-head--accent">More</div>
+          {
+            jobScope.map((j) => (
+              <>
+                <div class="js-k">{j.role}</div>
+                <div class="js-cell muted small">{j.less}</div>
+                <div class="js-cell js-cell--accent small">{j.more}</div>
+              </>
+            ))
+          }
+        </div>
+        <p class="note">
+          Responsibility sits with the designer who coded the rule — the system carries it out
+          faithfully at scale, mistakes included, and traces straight back to who made the call. A
+          designer moves from “the one who delivers” to “the one who owns the result.” Review
+          doesn't lose value; it moves from checking every page one by one to making the standard
+          track real business judgement more closely.
+        </p>
+
+        <h3 class="sub-h"><span class="no">3.5</span>How the organization changes</h3>
+        <div class="org-points">
+          {
+            orgPoints.map((p, i) => (
+              <div class="tile card">
+                <p class="card-eyebrow">0{i + 1}</p>
+                <h4>{p.t}</h4>
+                <p class="muted small">{p.d}</p>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 Roadmap -->
+    <section class="section case-chapter case-chapter--alt" id="roadmap">
+      <div class="wrap">
+        <header class="sh">
+          <p class="eyebrow"><span class="no">04</span>Roadmap</p>
+          <h2>Four steps, about a year</h2>
+        </header>
+        <div class="roadmap">
+          <div class="rm-line" aria-hidden="true">
+            {roadmap.map((_, i) => <i class="rm-dot" style={`left:${(i / (roadmap.length - 1)) * 100}%`}></i>)}
+          </div>
+          <div class="rm-cols">
+            {
+              roadmap.map((r) => (
+                <div class="rm-col">
+                  <p class="card-eyebrow">{r.time}</p>
+                  <h4>{r.t}{r.sub && <span class="rm-sub">{r.sub}</span>}</h4>
+                  <ul>
+                    {r.actions.map((a) => <li>{a}</li>)}
+                  </ul>
+                  <p class="rm-done"><span>Done when</span>{r.done}</p>
+                </div>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  /* Same brighter brand orange the case pages use, scoped locally. */
+  .case-page {
+    --color-accent: #ff6000;
+    --color-accent-soft: rgba(255, 96, 0, 0.1);
+  }
+
+  .muted {
+    color: var(--color-ink-soft);
+  }
+
+  .small {
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .accent-strong {
+    color: var(--color-accent) !important;
+  }
+
+  /* Hero — same recipe as the other case pages */
+  .case-hero {
+    padding-top: var(--space-5);
+  }
+
+  .case-hero-center {
+    text-align: center;
+  }
+
+  .case-hero h1 {
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    font-size: clamp(28px, 4.4vw, 44px);
+    line-height: 1.18;
+    max-width: 24em;
+    margin-inline: auto;
+  }
+
+  .case-subtitle {
+    font-size: clamp(14px, 1.5vw, 16px);
+    line-height: 1.6;
+    color: var(--color-ink-soft);
+    margin: var(--space-3) auto 0;
+    max-width: 44em;
+  }
+
+  .case-hero-banner-frame {
+    position: relative;
+    aspect-ratio: 21 / 9;
+    border-radius: 28px;
+    overflow: hidden;
+    margin-top: var(--space-5);
+  }
+
+  .case-hero-banner-frame :global(.case-hero-banner-img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 58% 42%;
+    display: block;
+  }
+
+  .qnav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: var(--space-3);
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border-radius: 100px;
+    padding: 6px 14px;
+    font-size: 13px;
+    background: var(--color-bg);
+    border: 1px solid var(--color-line);
+    white-space: nowrap;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .pill b {
+    color: var(--color-accent);
+    font-weight: 700;
+  }
+
+  .qnav .pill:hover {
+    background: var(--color-ink);
+    border-color: var(--color-ink);
+    color: #fff;
+  }
+
+  .qnav .pill:hover b {
+    color: #fff;
+  }
+
+  /* Chapter shell */
+  .case-chapter {
+    scroll-margin-top: 80px;
+  }
+
+  .case-chapter--alt {
+    background: rgba(23, 20, 15, 0.025);
+  }
+
+  .sh {
+    margin-bottom: var(--space-4);
+    text-align: center;
+  }
+
+  .sh .no {
+    font-style: italic;
+    font-weight: 600;
+    color: var(--color-accent);
+    margin-right: 8px;
+  }
+
+  .sh h2 {
+    font-size: clamp(24px, 3vw, 34px);
+    line-height: 1.35;
+    max-width: 30em;
+    margin: 10px auto 0;
+  }
+
+  .sub-h {
+    font-size: 21px;
+    margin: var(--space-5) 0 var(--space-2);
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .sh + .sub-h {
+    margin-top: 0;
+  }
+
+  .sub-h .no {
+    font-weight: 600;
+    color: var(--color-accent);
+  }
+
+  .sub-h4 {
+    font-size: 17px;
+    font-weight: 700;
+    text-align: center;
+    margin: var(--space-5) 0 var(--space-3);
+  }
+
+  .sub-p {
+    color: var(--color-ink-soft);
+    font-size: 16px;
+    max-width: 48em;
+    margin: 0 auto var(--space-3);
+    text-align: center;
+  }
+
+  .note {
+    margin: var(--space-3) auto 0;
+    font-size: 14px;
+    color: var(--color-ink-faint);
+    max-width: 46em;
+    text-align: center;
+  }
+
+  .conclude {
+    margin: var(--space-4) auto 0;
+    background: var(--color-accent-soft);
+    border-radius: 14px;
+    padding: var(--space-3);
+    font-weight: 600;
+    color: var(--color-accent);
+    max-width: 52em;
+    text-align: center;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* Tile recipe */
+  .tile {
+    background: rgba(23, 20, 15, 0.04);
+    border-radius: 20px;
+    padding: var(--space-3);
+    min-width: 0;
+    text-align: left;
+  }
+
+  .case-chapter--alt .tile {
+    background: var(--color-bg);
+  }
+
+  .tile h4 {
+    font-size: 17px;
+    font-weight: 700;
+  }
+
+  .card-eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+    margin-bottom: 4px;
+  }
+
+  .card p,
+  .card ul,
+  .card ol {
+    margin-top: 8px;
+  }
+
+  .card .card-eyebrow {
+    margin-top: 0;
+  }
+
+  ul,
+  ol {
+    padding-left: 1.2em;
+    color: var(--color-ink-soft);
+    font-size: 14px;
+    line-height: 1.6;
+    list-style: revert;
+  }
+
+  li {
+    margin-top: 6px;
+  }
+
+  li:first-child {
+    margin-top: 0;
+  }
+
+  strong {
+    color: var(--color-ink);
+    font-weight: 600;
+  }
+
+  .grid2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+    align-items: stretch;
+  }
+
+  .grid3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-3);
+    align-items: start;
+    margin-top: var(--space-3);
+  }
+
+  .grid3--stretch {
+    align-items: stretch;
+    margin-top: 0;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .chip {
+    border: 1px solid var(--color-line);
+    border-radius: 100px;
+    padding: 3px 10px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  /* 1.1 Phase overview */
+  .phase-overview {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
+
+  .phase-card {
+    display: grid;
+    gap: 6px;
+    align-content: start;
+  }
+
+  .phase-row {
+    font-size: 14px;
+    color: var(--color-ink-soft);
+    line-height: 1.55;
+    margin-top: 6px;
+  }
+
+  .phase-row span {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ink-faint);
+    margin-right: 8px;
+  }
+
+  /* 2.1 Layer stack */
+  .stack {
+    position: relative;
+    max-width: 880px;
+    margin: 0 auto var(--space-3);
+  }
+
+  .stack::before {
+    content: "";
+    position: absolute;
+    left: 19px;
+    top: 20px;
+    bottom: 20px;
+    width: 1.5px;
+    background: var(--color-line);
+  }
+
+  .layer-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr);
+    gap: var(--space-2);
+    padding-block: var(--space-2);
+  }
+
+  .layer-dot {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--color-ink);
+    color: #fff;
+    display: grid;
+    place-content: center;
+    font-weight: 700;
+    font-size: 15px;
+  }
+
+  .layer-row:first-child .layer-dot {
+    background: var(--color-accent);
+  }
+
+  .layer-main {
+    border-bottom: 1px solid var(--color-line);
+    padding-bottom: var(--space-3);
+  }
+
+  .layer-row:last-child .layer-main {
+    border-bottom: none;
+  }
+
+  .layer-top {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .layer-top b {
+    font-size: 17px;
+    font-weight: 700;
+  }
+
+  .layer-top span {
+    font-size: 13px;
+    color: var(--color-ink-faint);
+  }
+
+  .layer-q {
+    font-size: 14px;
+    font-style: italic;
+    color: var(--color-accent);
+    margin-top: 2px;
+  }
+
+  .layer-meta {
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--color-ink-faint);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+  }
+
+  .layer-meta span {
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    font-size: 10px;
+  }
+
+  /* 2.2 Declaration / contract spot icons */
+  .decl-icons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: var(--space-4) var(--space-5);
+    margin: 0 auto var(--space-4);
+  }
+
+  .di-pair {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .di {
+    width: 64px;
+    height: 64px;
+  }
+
+  .di-ring {
+    fill: none;
+    stroke: var(--color-accent);
+  }
+
+  .di-ring--0 {
+    stroke-width: 2;
+    opacity: 0.35;
+  }
+
+  .di-ring--1 {
+    stroke-width: 2;
+    opacity: 0.6;
+  }
+
+  .di-ring--2 {
+    stroke-width: 2.5;
+    opacity: 0.9;
+  }
+
+  .di-dot {
+    fill: var(--color-accent);
+  }
+
+  .di-loop {
+    fill: none;
+    stroke: var(--color-ink);
+    stroke-width: 2.5;
+  }
+
+  .di-arrow {
+    fill: none;
+    stroke: var(--color-ink);
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+
+  .di-label {
+    font-size: 13px;
+    color: var(--color-ink-soft);
+    line-height: 1.5;
+  }
+
+  .di-label b {
+    display: block;
+    font-size: 15px;
+    color: var(--color-ink);
+  }
+
+  .decl-h {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    margin-bottom: var(--space-2);
+  }
+
+  .decl-h span {
+    font-weight: 400;
+    color: var(--color-ink-faint);
+  }
+
+  .decl-h--contract {
+    margin-top: var(--space-3);
+  }
+
+  .decl {
+    display: grid;
+    gap: 2px;
+    align-content: start;
+  }
+
+  .decl--contract {
+    box-shadow: inset 0 0 0 1.5px var(--color-accent);
+  }
+
+  .decl-miss {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--color-line);
+    font-size: 13px;
+    color: var(--color-ink-faint);
+    line-height: 1.5;
+  }
+
+  .decl-miss span {
+    display: block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+
+  /* domain.md table */
+  .domain-table {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.2fr) minmax(0, 1.2fr);
+    border: 1px solid var(--color-line);
+    border-radius: 20px;
+    overflow: hidden;
+    text-align: left;
+  }
+
+  .dt-head {
+    padding: 12px 18px;
+    font-size: 12px;
+    font-weight: 700;
+    background: var(--color-ink);
+    color: #fff;
+  }
+
+  .dt-head--accent {
+    background: var(--color-accent);
+  }
+
+  .dt-cell {
+    padding: 14px 18px;
+    border-top: 1px solid var(--color-line);
+  }
+
+  .dt-cell--k {
+    font-weight: 700;
+    font-size: 14px;
+    background: rgba(23, 20, 15, 0.03);
+  }
+
+  .dt-cell--accent {
+    background: var(--color-accent-soft);
+  }
+
+  /* Duration tier bar */
+  .duration-bar {
+    display: flex;
+    gap: 3px;
+    margin-top: 10px;
+  }
+
+  .duration-seg {
+    flex: 1 1 0;
+    min-width: 0;
+    border-radius: 10px;
+    padding: 10px 8px;
+    text-align: center;
+    background: var(--color-bg);
+    box-shadow: inset 0 0 0 1px var(--color-line);
+  }
+
+  .duration-seg:nth-child(3) {
+    background: var(--color-accent-soft);
+    box-shadow: none;
+  }
+
+  .duration-seg:nth-child(4) {
+    background: var(--color-ink);
+    box-shadow: none;
+  }
+
+  .duration-seg:nth-child(4) b,
+  .duration-seg:nth-child(4) span {
+    color: #fff;
+  }
+
+  .duration-seg b {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .duration-seg span {
+    display: block;
+    font-size: 11px;
+    color: var(--color-ink-faint);
+    margin-top: 2px;
+    line-height: 1.3;
+  }
+
+  .skill-replaces {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--color-line);
+    font-size: 13px;
+    color: var(--color-ink-faint);
+  }
+
+  .skill-replaces span {
+    display: block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+
+  /* 2.4 Loop diagram */
+  .grid2--loop {
+    align-items: stretch;
+  }
+
+  .exhibit {
+    display: grid;
+    align-content: center;
+    padding: var(--space-4);
+  }
+
+  .loop {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .loop-node {
+    fill: var(--color-bg);
+    stroke: var(--color-ink);
+    stroke-width: 2;
+  }
+
+  .loop-node--accent {
+    fill: var(--color-accent);
+    stroke: var(--color-accent);
+  }
+
+  .loop-node-t {
+    font-size: 17px;
+    font-weight: 700;
+    fill: var(--color-ink);
+  }
+
+  .loop-node-t--fff {
+    fill: #fff;
+  }
+
+  .loop-node-s {
+    font-size: 12px;
+    fill: var(--color-ink-faint);
+  }
+
+  .loop-node-s--fff {
+    fill: rgba(255, 255, 255, 0.8);
+  }
+
+  .loop-arc {
+    fill: none;
+    stroke: var(--color-ink-faint);
+    stroke-width: 2;
+  }
+
+  .loop-arc--a {
+    stroke: var(--color-accent);
+  }
+
+  .loop-arc--ship {
+    stroke-dasharray: 5 5;
+  }
+
+  .loop-marker--a {
+    fill: var(--color-accent);
+  }
+
+  .loop-marker--b {
+    fill: var(--color-ink-faint);
+  }
+
+  .loop-lbl {
+    font-size: 12px;
+    fill: var(--color-ink-faint);
+  }
+
+  .loop-ship {
+    fill: var(--color-ink);
+  }
+
+  .loop-ship-t {
+    font-size: 11px;
+    font-weight: 700;
+    fill: #fff;
+  }
+
+  .loop-notes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+    align-content: start;
+  }
+
+  .loop-note h4 {
+    font-size: 14px;
+  }
+
+  /* 2.4 Hexagon dimension framework */
+  .hex-wrap {
+    display: flex;
+    justify-content: center;
+  }
+
+  .hex {
+    width: min(460px, 100%);
+    height: auto;
+    overflow: visible;
+  }
+
+  .hex-ring {
+    fill: none;
+    stroke: var(--color-line);
+    stroke-width: 1;
+  }
+
+  .hex-spoke {
+    stroke: var(--color-line);
+    stroke-width: 1;
+  }
+
+  .hex-shape {
+    fill: var(--color-accent-soft);
+    stroke: var(--color-accent);
+    stroke-width: 2;
+  }
+
+  .hex-label {
+    font-size: 13px;
+    font-weight: 600;
+    fill: var(--color-ink-soft);
+  }
+
+  /* 2.5 Compare table (delivery shape) */
+  .compare-table {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr) minmax(0, 1fr);
+    border: 1px solid var(--color-line);
+    border-radius: 20px;
+    overflow: hidden;
+    text-align: left;
+  }
+
+  .ct-head {
+    padding: 12px 18px;
+    font-size: 12px;
+    font-weight: 700;
+    background: rgba(23, 20, 15, 0.04);
+  }
+
+  .ct-head--accent {
+    background: var(--color-accent);
+    color: #fff;
+  }
+
+  .ct-k,
+  .ct-cell {
+    padding: 14px 18px;
+    border-top: 1px solid var(--color-line);
+  }
+
+  .ct-k {
+    font-weight: 700;
+    font-size: 14px;
+  }
+
+  .ct-cell--accent {
+    background: var(--color-accent-soft);
+  }
+
+  /* Pipeline flow (reused step/arrow recipe) */
+  .flow {
+    display: flex;
+    gap: 8px;
+    align-items: stretch;
+    flex-wrap: wrap;
+  }
+
+  .step {
+    flex: 1 1 170px;
+    background: rgba(23, 20, 15, 0.04);
+    border-radius: 16px;
+    padding: var(--space-2);
+  }
+
+  .case-chapter--alt .step {
+    background: var(--color-bg);
+  }
+
+  .step-i {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+  }
+
+  .step-t {
+    font-weight: 700;
+    margin-top: 2px;
+    font-size: 15px;
+  }
+
+  .step-uses {
+    font-size: 12px;
+    color: var(--color-ink-faint);
+    margin-top: 6px;
+  }
+
+  .step-uses span {
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-right: 4px;
+  }
+
+  .step-d {
+    font-size: 13px;
+    color: var(--color-ink-soft);
+    margin-top: 6px;
+    line-height: 1.5;
+  }
+
+  .flow .arrow {
+    align-self: center;
+    color: var(--color-ink-faint);
+    font-size: 22px;
+    flex: none;
+  }
+
+  .routes {
+    margin-top: var(--space-3);
+  }
+
+  .route-when {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-accent);
+    margin-top: 8px;
+  }
+
+  /* Troubleshooting lookup */
+  .trouble {
+    max-width: 760px;
+    margin: 0 auto;
+    border-top: 1px solid var(--color-line);
+  }
+
+  .trouble-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 24px auto;
+    gap: var(--space-2);
+    align-items: center;
+    padding-block: 14px;
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .trouble-sym {
+    font-size: 14px;
+  }
+
+  .trouble-arrow {
+    color: var(--color-ink-faint);
+    text-align: center;
+  }
+
+  .trouble-go {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--color-accent);
+    background: var(--color-accent-soft);
+    padding: 4px 12px;
+    border-radius: 100px;
+    white-space: nowrap;
+  }
+
+  /* 2.6 Vision callout */
+  .vision-box {
+    max-width: 56em;
+    margin: 0 auto;
+    border-radius: 20px;
+    padding: var(--space-3);
+    box-shadow: inset 0 0 0 1.5px var(--color-accent);
+    background: repeating-linear-gradient(
+      -45deg,
+      rgba(255, 96, 0, 0.05) 0 10px,
+      transparent 10px 20px
+    );
+    text-align: center;
+  }
+
+  .vision-box p + p {
+    margin-top: var(--space-2);
+  }
+
+  /* 3.1 Role shift */
+  .role-shift {
+    max-width: 880px;
+    margin: 0 auto;
+    display: grid;
+    gap: 2px;
+  }
+
+  .role-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1fr);
+    gap: var(--space-2);
+    align-items: center;
+    padding: var(--space-2) var(--space-3);
+    border-radius: 14px;
+    background: rgba(23, 20, 15, 0.04);
+  }
+
+  .case-chapter--alt .role-row {
+    background: var(--color-bg);
+  }
+
+  .role-was {
+    font-size: 14px;
+    color: var(--color-ink-faint);
+    text-align: right;
+  }
+
+  .role-arrow {
+    color: var(--color-accent);
+    font-size: 18px;
+    text-align: center;
+  }
+
+  .role-now {
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  /* 3.2 Three paths */
+  .paths3 {
+    align-items: stretch;
+  }
+
+  .path3 {
+    display: grid;
+    gap: 6px;
+    align-content: start;
+  }
+
+  .path3--0 {
+    box-shadow: inset 0 0 0 1.5px var(--color-accent);
+  }
+
+  .path3 h4 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px;
+  }
+
+  .path3-sub {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--color-ink-faint);
+  }
+
+  .path3-value {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+  }
+
+  .path3-owns {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--color-line);
+    font-size: 13px;
+    color: var(--color-ink-faint);
+  }
+
+  .path3-owns span {
+    display: block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+
+  /* 3.3 AI fluency traits (same overlapping-circle recipe as Consensus) */
+  .fluency-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-4);
+    align-items: center;
+    max-width: 980px;
+    margin: 0 auto;
+  }
+
+  .traits {
+    display: flex;
+    justify-content: center;
+  }
+
+  .trait {
+    width: 108px;
+    height: 108px;
+    border-radius: 50%;
+    border: 1.5px solid var(--color-line);
+    background: var(--color-bg);
+    display: grid;
+    place-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    flex: none;
+    text-align: center;
+  }
+
+  .trait + .trait {
+    margin-left: -18px;
+  }
+
+  .trait--key {
+    border: 1.5px solid var(--color-accent);
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
+    z-index: 1;
+    width: 128px;
+    height: 128px;
+  }
+
+  .fluency-list p {
+    margin-top: 10px;
+  }
+
+  .fluency-list p:first-child {
+    margin-top: 0;
+  }
+
+  /* 3.4 Job scope table */
+  .jobscope {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr) minmax(0, 1fr);
+    border: 1px solid var(--color-line);
+    border-radius: 20px;
+    overflow: hidden;
+    text-align: left;
+  }
+
+  .js-head {
+    padding: 12px 18px;
+    font-size: 12px;
+    font-weight: 700;
+    background: rgba(23, 20, 15, 0.04);
+  }
+
+  .js-head--accent {
+    background: var(--color-accent);
+    color: #fff;
+  }
+
+  .js-k,
+  .js-cell {
+    padding: 14px 18px;
+    border-top: 1px solid var(--color-line);
+  }
+
+  .js-k {
+    font-weight: 700;
+    font-size: 14px;
+  }
+
+  .js-cell--accent {
+    background: var(--color-accent-soft);
+  }
+
+  /* 3.5 Org points */
+  .org-points {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
+
+  /* 4.1 Roadmap timeline */
+  .roadmap {
+    max-width: 1080px;
+    margin: 0 auto;
+  }
+
+  .rm-line {
+    position: relative;
+    height: 16px;
+    margin-inline: 10px;
+  }
+
+  .rm-line::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 7px;
+    height: 2px;
+    background: linear-gradient(90deg, var(--color-accent), var(--color-ink));
+  }
+
+  .rm-dot {
+    position: absolute;
+    top: 50%;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--color-bg);
+    border: 2.5px solid var(--color-accent);
+    transform: translate(-50%, -50%);
+  }
+
+  .rm-cols {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-3);
+    margin-top: var(--space-2);
+  }
+
+  .rm-col h4 {
+    font-size: 16px;
+    font-weight: 700;
+    margin-top: 6px;
+  }
+
+  .rm-sub {
+    font-size: 12px;
+    font-weight: 400;
+    font-style: italic;
+    color: var(--color-ink-faint);
+    margin-left: 6px;
+  }
+
+  .rm-done {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--color-line);
+    font-size: 13px;
+    color: var(--color-ink-faint);
+    line-height: 1.5;
+  }
+
+  .rm-done span {
+    display: block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+
+  @media (max-width: 960px) {
+    .rm-cols {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .rm-line {
+      display: none;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .rm-cols {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .duration-bar {
+      flex-wrap: wrap;
+    }
+
+    .duration-seg {
+      flex-basis: calc(50% - 2px);
+    }
+  }
+
+  @media (max-width: 800px) {
+    .grid2,
+    .grid3,
+    .phase-overview,
+    .grid2--loop,
+    .loop-notes,
+    .fluency-row,
+    .org-points {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .domain-table,
+    .compare-table,
+    .jobscope {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .dt-head:nth-child(2),
+    .dt-head:nth-child(3),
+    .ct-head:nth-child(2),
+    .ct-head:nth-child(3),
+    .js-head:nth-child(2),
+    .js-head:nth-child(3) {
+      display: none;
+    }
+
+    .dt-cell--k,
+    .ct-k,
+    .js-k {
+      border-top: 2px solid var(--color-ink);
+    }
+
+    .dt-cell,
+    .ct-cell,
+    .js-cell {
+      border-top: none;
+      padding-top: 0;
+    }
+
+    .dt-cell--accent::before,
+    .ct-cell--accent::before,
+    .js-cell--accent::before {
+      content: "After →  ";
+      font-weight: 700;
+      color: var(--color-accent);
+    }
+
+    .flow .arrow {
+      display: none;
+    }
+
+    .step {
+      flex-basis: 100%;
+    }
+
+    .role-row,
+    .trouble-row {
+      grid-template-columns: minmax(0, 1fr);
+      text-align: left;
+    }
+
+    .role-was {
+      text-align: left;
+    }
+
+    .role-arrow,
+    .trouble-arrow {
+      display: none;
+    }
+  }
+</style>
