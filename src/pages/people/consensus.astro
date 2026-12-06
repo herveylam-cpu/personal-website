@@ -25,7 +25,7 @@ const chain = [
 // Mission Venn — side lists and the orbit of mechanisms around it.
 const userInputs = ["User behavior", "User needs", "User feedback", "User data"];
 const businessInputs = ["Product strategy", "Business objective", "Business logic", "Industry study", "Benchmarking"];
-const ORBIT = { cx: 500, cy: 260, rx: 452, ry: 236 };
+const ORBIT = { cx: 500, cy: 260, rx: 420, ry: 250 };
 const orbitY = (x: number, top: boolean) => {
   const dy = ORBIT.ry * Math.sqrt(1 - ((x - ORBIT.cx) / ORBIT.rx) ** 2);
   return top ? ORBIT.cy - dy : ORBIT.cy + dy;
@@ -1318,7 +1318,7 @@ const signals = [
   .venn-circle--biz {
     left: 40%;
     z-index: 2;
-    background: rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.55);
     backdrop-filter: blur(26px);
     -webkit-backdrop-filter: blur(26px);
   }
@@ -1396,7 +1396,7 @@ const signals = [
   }
 
   .venn .v-list--user text {
-    fill: var(--color-accent);
+    fill: var(--color-ink);
   }
 
   .venn .v-list--biz text {
