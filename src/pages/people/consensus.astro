@@ -296,37 +296,43 @@ const signals = [
 
         <h3 class="sub-h"><span class="no">1.1</span>Our mission sits where user value meets business value</h3>
         <div class="venn-wrap">
-          <svg class="venn" viewBox="0 0 1000 520" role="img" aria-label="Mission Venn diagram: the overlap of user value and business value, surrounded by the mechanisms that connect them">
-            <ellipse cx={ORBIT.cx} cy={ORBIT.cy} rx={ORBIT.rx} ry={ORBIT.ry} class="v-orbit-line v-orbit"></ellipse>
-            <circle cx="410" cy="260" r="190" class="v-user"></circle>
-            <circle cx="590" cy="260" r="190" class="v-biz"></circle>
-            <g text-anchor="middle">
-              <text x="310" y="256" class="v-side-name">USER</text>
-              <text x="310" y="280" class="v-side-role">The method</text>
-              <text x="690" y="256" class="v-side-name">BUSINESS</text>
-              <text x="690" y="280" class="v-side-role">The goal</text>
-              <text x="500" y="234" class="v-mission">Our Mission</text>
-              <text x="500" y="262" class="v-mission-sub">Keep creating value</text>
-              <text x="500" y="281" class="v-mission-sub">for users, and empower</text>
-              <text x="500" y="300" class="v-mission-sub">business growth</text>
-            </g>
-            <g class="v-list v-list--user" text-anchor="end">
-              {userInputs.map((t, i) => <text x="196" y={225 + i * 26}>{t}</text>)}
-            </g>
-            <g class="v-list v-list--biz">
-              {businessInputs.map((t, i) => <text x="804" y={212 + i * 26}>{t}</text>)}
-            </g>
-            <g class="v-orbit" text-anchor="middle">
-              {
-                mechanisms.map((m) => (
-                  <g>
-                    <rect x={m.x - 62} y={m.y - 14} width="124" height="28" rx="14" class="v-chip"></rect>
-                    <text x={m.x} y={m.y + 4.5} class="v-chip-t">{m.t}</text>
-                  </g>
-                ))
-              }
-            </g>
-          </svg>
+          <div class="venn-stage">
+            <svg class="venn" viewBox="0 0 1000 520" role="img" aria-label="Mission Venn diagram: the overlap of user value and business value, surrounded by the mechanisms that connect them">
+              <ellipse cx={ORBIT.cx} cy={ORBIT.cy} rx={ORBIT.rx} ry={ORBIT.ry} class="v-orbit-line v-orbit"></ellipse>
+              <g class="v-list v-list--user" text-anchor="end">
+                {userInputs.map((t, i) => <text x="196" y={225 + i * 26}>{t}</text>)}
+              </g>
+              <g class="v-list v-list--biz">
+                {businessInputs.map((t, i) => <text x="804" y={212 + i * 26}>{t}</text>)}
+              </g>
+              <g class="v-orbit" text-anchor="middle">
+                {
+                  mechanisms.map((m) => (
+                    <g>
+                      <rect x={m.x - 62} y={m.y - 14} width="124" height="28" rx="14" class="v-chip"></rect>
+                      <text x={m.x} y={m.y + 4.5} class="v-chip-t">{m.t}</text>
+                    </g>
+                  ))
+                }
+              </g>
+            </svg>
+            <div class="venn-circle venn-circle--user">
+              <div class="vc-text">
+                <p class="vc-name">USER</p>
+                <p class="vc-role">The method</p>
+              </div>
+            </div>
+            <div class="venn-circle venn-circle--biz">
+              <div class="vc-text">
+                <p class="vc-name">BUSINESS</p>
+                <p class="vc-role">The goal</p>
+              </div>
+            </div>
+            <div class="venn-mission">
+              <p class="vc-mission-t">Our Mission</p>
+              <p class="vc-mission-s">Keep creating value for users, and empower business growth</p>
+            </div>
+          </div>
         </div>
         <div class="venn-legend">
           <p class="venn-legend-mission">Keep creating value for users, and empower business growth.</p>
@@ -1270,10 +1276,17 @@ const signals = [
     margin-inline: auto;
   }
 
+  .venn-stage {
+    position: relative;
+    aspect-ratio: 1000 / 520;
+  }
+
   .venn {
+    position: absolute;
+    inset: 0;
     display: block;
     width: 100%;
-    height: auto;
+    height: 100%;
   }
 
   .venn .v-orbit-line {
@@ -1284,36 +1297,97 @@ const signals = [
     stroke-linecap: round;
   }
 
-  .venn .v-user {
-    fill: rgba(23, 20, 15, 0.55);
+  /* The two mission circles and their labels are plain HTML so the
+     Solution circle can use a real backdrop blur over the Problem
+     circle, like frosted glass. */
+  .venn-circle {
+    position: absolute;
+    top: 13.4615%;
+    width: 38%;
+    height: 73.0769%;
+    border-radius: 50%;
   }
 
-  .venn .v-biz {
-    fill: rgba(23, 20, 15, 0.55);
+  .venn-circle--user {
+    left: 22%;
+    background: var(--color-ink);
+    z-index: 1;
   }
 
-  .venn .v-side-name {
+  .venn-circle--biz {
+    left: 40%;
+    z-index: 2;
+    background: rgba(255, 255, 255, 0.4);
+    backdrop-filter: blur(26px);
+    -webkit-backdrop-filter: blur(26px);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6);
+  }
+
+  /* Offset away from the overlap lens, matching the old SVG text
+     positions: USER sits toward the circle's outer (left) edge,
+     BUSINESS toward its outer (right) edge. */
+  .vc-text {
+    position: absolute;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .venn-circle--user .vc-text {
+    left: 23.7%;
+    color: #fff;
+  }
+
+  .venn-circle--biz .vc-text {
+    left: 76.3%;
+    color: var(--color-ink);
+  }
+
+  .vc-name {
     font-size: 17px;
     font-weight: 700;
     letter-spacing: 0.12em;
-    fill: #fff;
   }
 
-  .venn .v-side-role {
+  .vc-role {
     font-size: 14px;
-    fill: rgba(255, 255, 255, 0.78);
+    margin-top: 2px;
   }
 
-  .venn .v-mission {
+  .venn-circle--user .vc-role {
+    color: rgba(255, 255, 255, 0.78);
+  }
+
+  .venn-circle--biz .vc-role {
+    color: var(--color-ink-soft);
+  }
+
+  .venn-mission {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 3;
+    width: 230px;
+    max-width: 34%;
+    text-align: center;
+    color: #fff;
+    text-shadow: 0 2px 16px rgba(0, 0, 0, 0.35);
+    pointer-events: none;
+  }
+
+  .vc-mission-t {
     font-size: 23px;
     font-weight: 700;
     letter-spacing: -0.01em;
-    fill: #fff;
   }
 
-  .venn .v-mission-sub {
+  .vc-mission-s {
     font-size: 13.5px;
-    fill: rgba(255, 255, 255, 0.8);
+    line-height: 1.45;
+    margin-top: 6px;
+    color: rgba(255, 255, 255, 0.85);
   }
 
   .venn .v-list text {
@@ -2440,34 +2514,31 @@ const signals = [
       margin: 2px 0 0;
     }
 
-    /* Venn: crop to the two circles, move the lists below. */
-    .venn-wrap {
-      overflow: hidden;
-    }
-
-    .venn {
-      width: 166.7%;
-      max-width: none;
-      margin: -11% 0 -11% -33.35%;
-    }
-
+    /* Venn: hide the orbit and side lists (moved to the legend below),
+       keep just the two circles at their natural mobile size. */
     .venn .v-orbit,
-    .venn .v-list,
-    .venn .v-mission-sub {
+    .venn .v-list {
       display: none;
     }
 
-    .venn .v-mission {
-      font-size: 27px;
-      transform: translateY(30px);
+    .vc-mission-s {
+      display: none;
     }
 
-    .venn .v-side-name {
-      font-size: 22px;
+    .vc-mission-t {
+      font-size: 15px;
     }
 
-    .venn .v-side-role {
-      font-size: 20px;
+    .venn-mission {
+      width: 128px;
+    }
+
+    .vc-name {
+      font-size: 13px;
+    }
+
+    .vc-role {
+      font-size: 11px;
     }
 
     .venn-legend {
