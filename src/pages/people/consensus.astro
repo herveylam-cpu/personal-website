@@ -965,11 +965,11 @@ const signals = [
     font-weight: 600;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: var(--color-accent);
+    color: var(--color-ink);
     text-align: center;
     padding-bottom: 10px;
     margin-bottom: 12px;
-    border-bottom: 1.5px solid var(--color-accent);
+    border-bottom: 1.5px solid var(--color-ink);
   }
 
   .chain-label span {
@@ -986,7 +986,8 @@ const signals = [
   .chain-link {
     flex: 1 1 0;
     min-width: 0;
-    background: rgba(23, 20, 15, 0.04);
+    background: var(--color-ink);
+    color: #fff;
     border-radius: 20px;
     padding: var(--space-3);
   }
@@ -995,8 +996,8 @@ const signals = [
     width: 44px;
     height: 44px;
     border-radius: 50%;
-    border: 1.5px dashed var(--color-ink-faint);
-    color: var(--color-ink-faint);
+    border: 1.5px dashed rgba(255, 255, 255, 0.4);
+    color: rgba(255, 255, 255, 0.7);
     display: grid;
     place-items: center;
     flex: none;
@@ -1010,8 +1011,6 @@ const signals = [
 
   .chain-icon--base {
     margin-bottom: 0;
-    border-color: rgba(255, 255, 255, 0.4);
-    color: rgba(255, 255, 255, 0.7);
   }
 
   .chain-down-wrap {
@@ -1043,18 +1042,19 @@ const signals = [
     font-weight: 700;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--color-accent);
+    color: rgba(255, 255, 255, 0.55);
   }
 
   .chain-t {
     font-size: 17px;
     font-weight: 700;
     margin-top: 6px;
+    color: #fff;
   }
 
   .chain-s {
     font-size: 14px;
-    color: var(--color-ink-soft);
+    color: rgba(255, 255, 255, 0.7);
     margin-top: 2px;
   }
 
@@ -1086,10 +1086,6 @@ const signals = [
   .chain-base .chain-t,
   .chain-base .chain-s {
     margin-top: 0;
-  }
-
-  .chain-base .chain-s {
-    color: rgba(255, 255, 255, 0.7);
   }
 
   /* Chapter shell */
