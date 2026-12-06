@@ -295,6 +295,7 @@ const signals = [
         </header>
 
         <h3 class="sub-h"><span class="no">1.1</span>Our mission sits where user value meets business value</h3>
+        <div class="venn-panel">
         <div class="venn-wrap">
           <div class="venn-stage">
             <svg class="venn" viewBox="0 0 1000 520" role="img" aria-label="Mission Venn diagram: the overlap of user value and business value, surrounded by the mechanisms that connect them">
@@ -342,6 +343,7 @@ const signals = [
           <div class="chips">{businessInputs.map((t) => <span class="chip">{t}</span>)}</div>
           <p class="card-eyebrow">Mechanisms</p>
           <div class="chips">{mechanisms.map((m) => <span class="chip">{m.t}</span>)}</div>
+        </div>
         </div>
         <p class="note">
           Around the mission sit the mechanisms that tie the two sides together: data tracking
@@ -868,7 +870,6 @@ const signals = [
   .case-page {
     --color-accent: #ff6000;
     --color-accent-soft: rgba(255, 96, 0, 0.1);
-    background: rgba(23, 20, 15, 0.06);
   }
 
   .muted {
@@ -1272,6 +1273,12 @@ const signals = [
   }
 
   /* 1.1 Mission Venn */
+  .venn-panel {
+    background: rgba(23, 20, 15, 0.045);
+    border-radius: 28px;
+    padding: var(--space-5) var(--space-4);
+  }
+
   .venn-wrap {
     max-width: 1000px;
     margin-inline: auto;
