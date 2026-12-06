@@ -300,7 +300,6 @@ const signals = [
             <ellipse cx={ORBIT.cx} cy={ORBIT.cy} rx={ORBIT.rx} ry={ORBIT.ry} class="v-orbit-line v-orbit"></ellipse>
             <circle cx="410" cy="260" r="190" class="v-user"></circle>
             <circle cx="590" cy="260" r="190" class="v-biz"></circle>
-            <path d="M500,92.7 A190,190 0 0,1 500,427.3 A190,190 0 0,1 500,92.7 Z" class="v-lens"></path>
             <g text-anchor="middle">
               <text x="310" y="256" class="v-side-name">USER</text>
               <text x="310" y="280" class="v-side-role">The method</text>
@@ -1286,15 +1285,11 @@ const signals = [
   }
 
   .venn .v-user {
-    fill: var(--color-accent);
+    fill: rgba(23, 20, 15, 0.55);
   }
 
   .venn .v-biz {
-    fill: var(--color-ink);
-  }
-
-  .venn .v-lens {
-    fill: var(--color-bg);
+    fill: rgba(23, 20, 15, 0.55);
   }
 
   .venn .v-side-name {
@@ -1313,12 +1308,12 @@ const signals = [
     font-size: 23px;
     font-weight: 700;
     letter-spacing: -0.01em;
-    fill: var(--color-ink);
+    fill: #fff;
   }
 
   .venn .v-mission-sub {
     font-size: 13.5px;
-    fill: var(--color-ink-soft);
+    fill: rgba(255, 255, 255, 0.8);
   }
 
   .venn .v-list text {
