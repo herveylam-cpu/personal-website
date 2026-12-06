@@ -258,7 +258,14 @@ const signals = [
               ))
             }
           </div>
-          <div class="chain-down" aria-hidden="true">&darr;</div>
+          <div class="chain-down-wrap" aria-hidden="true">
+            <div class="chain-down">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <polyline points="19 12 12 19 5 12"></polyline>
+              </svg>
+            </div>
+          </div>
           <div class="chain-base">
             <div class="chain-icon chain-icon--base" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
@@ -1014,12 +1021,28 @@ const signals = [
     color: rgba(255, 255, 255, 0.7);
   }
 
+  .chain-down-wrap {
+    display: flex;
+    justify-content: center;
+    position: relative;
+    z-index: 2;
+    margin: 14px 0 -24px;
+  }
+
   .chain-down {
-    text-align: center;
-    color: var(--color-ink-faint);
-    font-size: 20px;
-    line-height: 1;
-    margin-top: 10px;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    flex: none;
+    background: var(--color-accent);
+    display: grid;
+    place-items: center;
+    box-shadow: 0 0 0 6px var(--color-bg);
+  }
+
+  .chain-down svg {
+    width: 22px;
+    height: 22px;
   }
 
   .chain-k {
