@@ -275,12 +275,13 @@ const signals = [
               </svg>
             </div>
             <div class="chain-base-text">
-              <p class="chain-k">How</p>
-              <p class="chain-t">Team communication</p>
+              <div class="chain-base-head">
+                <p class="chain-k">How</p>
+                <p class="chain-t">Team communication</p>
+              </div>
               <p class="chain-s">Keeping the direction aligned day to day</p>
             </div>
           </div>
-          <p class="chain-label chain-label--below">How to do</p>
         </div>
       </div>
     </section>
@@ -976,14 +977,6 @@ const signals = [
     margin-left: 8px;
   }
 
-  .chain-label--below {
-    color: var(--color-ink);
-    border-bottom: none;
-    border-top: 1.5px solid var(--color-ink);
-    padding: 10px 0 0;
-    margin: 12px 0 0;
-  }
-
   .chain-top {
     display: flex;
     align-items: stretch;
@@ -1078,6 +1071,12 @@ const signals = [
   }
 
   .chain-base-text {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .chain-base-head {
     display: flex;
     align-items: baseline;
     gap: var(--space-2);
