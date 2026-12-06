@@ -1274,9 +1274,13 @@ const signals = [
 
   /* 1.1 Mission Venn */
   .venn-panel {
-    background: rgba(23, 20, 15, 0.045);
-    border-radius: 28px;
-    padding: var(--space-5) var(--space-4);
+    background: radial-gradient(
+      ellipse 70% 85% at center,
+      rgba(23, 20, 15, 0.075) 0%,
+      rgba(23, 20, 15, 0.035) 45%,
+      rgba(23, 20, 15, 0) 75%
+    );
+    padding: var(--space-6) var(--space-4);
   }
 
   .venn-wrap {
